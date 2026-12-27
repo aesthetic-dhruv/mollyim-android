@@ -20,7 +20,7 @@ private val LIGHT_NAVIGATION_BAR_SCRIM = Color.argb(0xe6, 0xff, 0xff, 0xff)
  */
 fun Window.initializeScreenshotSecurity() {
   if (CoreUiDependencies.isScreenSecurityEnabled) {
-    addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
   } else {
     clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
   }

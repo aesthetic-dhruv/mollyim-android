@@ -59,7 +59,7 @@ object TemporaryScreenshotSecurity {
     val previous = activeHolds[window] ?: 0
     activeHolds[window] = previous + 1
     if (previous == 0 && !SignalStore.settings.isScreenSecurityEnabled) {
-      window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+      window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
   }
 

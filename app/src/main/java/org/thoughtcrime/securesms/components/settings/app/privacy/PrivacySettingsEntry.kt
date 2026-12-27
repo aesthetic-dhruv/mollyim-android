@@ -193,7 +193,7 @@ private fun applyScreenSecurity(activity: Activity?, enabled: Boolean) {
   val window = activity?.window ?: return
 
   if (enabled) {
-    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
   } else {
     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
   }
