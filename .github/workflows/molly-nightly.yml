@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Allow screenshots and point invites to this fork's nightly release
         run: |
           python3 - <<'PY'
@@ -59,6 +59,8 @@ jobs:
             echo 'Source already patched.'
           fi
       - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
