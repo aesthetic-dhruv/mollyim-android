@@ -69,7 +69,7 @@ jobs:
       - name: Build Molly release APK (name and colors unchanged)
         run: |
           cp gradle.properties.docker gradle.properties
-          ./gradlew :app:assembleProdWebsiteRelease --stacktrace
+          ./gradlew :app:assembleProdWebsiteRelease --stacktrace -Dorg.gradle.jvmargs=-Xmx6g
       - name: Sign APK with an ephemeral key so it can be installed
         run: |
           set -euo pipefail
