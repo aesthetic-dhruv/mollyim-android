@@ -22,4 +22,6 @@ sealed class WelcomeScreenEvents {
   data object ViewTermsAndPrivacy : WelcomeScreenEvents()
 
   data object ViewProxySettings : WelcomeScreenEvents()
+
+  data object EmailLogin : WelcomeScreenEvents()
 }

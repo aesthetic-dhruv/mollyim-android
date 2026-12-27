@@ -193,6 +193,9 @@ private fun CompactLayout(
             showRestoreOrTransfer = state.showRestoreOrTransfer
           )
 
+          Spacer(modifier = Modifier.height(12.dp))
+          EmailLoginButton(onEvent)
+
           Spacer(modifier = Modifier.height(48.dp))
         }
       }
@@ -253,6 +256,9 @@ private fun MediumLayout(
             isLinkAndSyncAvailable = state.isLinkAndSyncAvailable,
             showRestoreOrTransfer = state.showRestoreOrTransfer
           )
+
+          Spacer(modifier = Modifier.height(12.dp))
+          EmailLoginButton(onEvent)
         }
       }
     }
@@ -319,6 +325,9 @@ private fun LargeLayout(
                 showRestoreOrTransfer = state.showRestoreOrTransfer
               )
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            EmailLoginButton(onEvent)
           }
         }
       }
@@ -410,6 +419,21 @@ private fun TermsAndPrivacy(
       text = stringResource(R.string.RegistrationActivity_terms_and_privacy),
       textAlign = TextAlign.Center
     )
+  }
+}
+
+@Composable
+private fun EmailLoginButton(onEvent: (WelcomeScreenEvents) -> Unit) {
+  Buttons.LargeTonal(
+    onClick = { onEvent(WelcomeScreenEvents.EmailLogin) },
+    colors = ButtonDefaults.filledTonalButtonColors(
+      containerColor = SignalTheme.colors.colorSurface2
+    ),
+    modifier = Modifier
+      .fillMaxWidth()
+      .testTag(TestTags.WELCOME_EMAIL_LOGIN_BUTTON)
+  ) {
+    Text(stringResource(R.string.BaatCheet_email_login))
   }
 }
 

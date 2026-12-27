@@ -11,6 +11,16 @@
 
   <application>
     <activity
+      android:name=".baatcheet.EmailOtpLoginActivity"
+      android:exported="false"
+      android:theme="@style/Theme.Material3.DayNight.NoActionBar"
+      android:windowSoftInputMode="adjustResize" />
+    <activity
+      android:name=".baatcheet.BaatCheetHomeActivity"
+      android:exported="false"
+      android:theme="@style/Theme.Material3.DayNight.NoActionBar"
+      android:windowSoftInputMode="adjustResize" />
+    <activity
       android:name=".RegistrationActivity"
       android:exported="false"
       android:theme="@style/Theme.Material3.DayNight.NoActionBar"

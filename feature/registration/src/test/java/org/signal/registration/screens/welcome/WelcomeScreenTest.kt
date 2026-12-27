@@ -58,6 +58,26 @@ class WelcomeScreenTest {
     assert(emittedEvent == WelcomeScreenEvents.Continue)
   }
 
+  @Test
+  fun `when email login is clicked, EmailLogin event is emitted`() {
+    var emittedEvent: WelcomeScreenEvents? = null
+
+    composeTestRule.setContent {
+      SignalTheme {
+        WelcomeScreen(
+          state = WelcomeScreenState(),
+          onEvent = { emittedEvent = it }
+        )
+      }
+    }
+
+    composeTestRule.onNodeWithTag(TestTags.WELCOME_EMAIL_LOGIN_BUTTON)
+      .assertIsDisplayed()
+      .performClick()
+
+    assert(emittedEvent == WelcomeScreenEvents.EmailLogin)
+  }
+
   @Config(qualifiers = "w1280dp-h800dp-xhdpi")
   @Test
   fun `when Link Your Account is clicked, LinkDevice event is emitted`() {

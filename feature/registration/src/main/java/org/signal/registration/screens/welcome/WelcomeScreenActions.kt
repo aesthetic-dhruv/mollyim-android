@@ -11,4 +11,6 @@ sealed interface WelcomeScreenActions {
 
   /** MOLLY: Open the app's proxy and network settings. */
   data object ViewProxySettings : WelcomeScreenActions
+
+  data object OpenEmailLogin : WelcomeScreenActions
 }
