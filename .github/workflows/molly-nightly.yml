@@ -69,7 +69,7 @@ jobs:
       - name: Build Molly release APK (name and colors unchanged)
         run: |
           cp gradle.properties.docker gradle.properties
-          ./gradlew :app:assembleProdWebsiteRelease --stacktrace -Dorg.gradle.jvmargs=-Xmx6g
+          ./gradlew :app:assembleProdWebsiteRelease :code-generator:assembleDebug --stacktrace -Dorg.gradle.jvmargs=-Xmx6g
       - name: Sign APK with an ephemeral key so it can be installed
         run: |
           set -euo pipefail
@@ -82,7 +82,7 @@ jobs:
           keytool -genkeypair -v -keystore /tmp/nightly.jks -alias nightly -keyalg RSA -keysize 2048 -validity 3650 -storepass android -keypass android -dname 'CN=Molly Nightly, O=aesthetic-dhruv, C=IN'
           "$BUILD_TOOLS/apksigner" sign --ks /tmp/nightly.jks --ks-pass pass:android --key-pass pass:android --out Molly-nightly.apk Molly-nightly-aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose Molly-nightly.apk
-          ls -lh Molly-nightly.apk
+          cp code-generator/build/outputs/apk/debug/code-generator-debug.apk The-Code-Generator.apk          ls -lh Molly-nightly.apk The-Code-Generator.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Molly-nightly-apk
@@ -96,4 +96,4 @@ jobs:
           set -euo pipefail
           HEAD_SHA=$(git rev-parse HEAD)
           gh release delete nightly --yes --cleanup-tag || true
-          gh release create nightly Molly-nightly.apk --target "$HEAD_SHA" --prerelease --title 'Molly Nightly' --notes 'Installable Molly APK built from this fork. Molly name and colors unchanged. Screenshots are allowed (FLAG_SECURE cleared / screen security off by default). Invite links in the app point to this nightly release. Username/handle is the existing Signal/Molly username (profile/settings); phone-number privacy stays under Settings > Privacy > Phone Number. AGPL-3.0; credit to Molly and Signal. Note: signed with an ephemeral CI key, so uninstall a previous nightly before installing a newer one if Android reports a signature mismatch.'
+          gh release create nightly Molly-nightly.apk The-Code-Generator.apk --target "$HEAD_SHA" --prerelease --title 'Molly Nightly' --notes 'Installable Molly APK built from this fork. Molly name and colors unchanged. Screenshots are allowed (FLAG_SECURE cleared / screen security off by default). Invite links in the app point to this nightly release. Username/handle is the existing Signal/Molly username (profile/settings); phone-number privacy stays under Settings > Privacy > Phone Number. AGPL-3.0; credit to Molly and Signal. Note: signed with an ephemeral CI key, so uninstall a previous nightly before installing a newer one if Android reports a signature mismatch.'
