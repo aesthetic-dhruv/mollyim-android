@@ -15,11 +15,14 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal const val DEFAULT_BAATCHEET_SERVER_URL = ""
+internal const val DEFAULT_BAATCHEET_SERVER_URL = "https://baatcheetserver.pythonanywhere.com"
 
 internal data class BaatCheetUser(
   val id: String,
-  val email: String,
+  val email: String?,
+  val phone: String? = null,
+  val phoneSkipped: Boolean = false,
+  val emailSkipped: Boolean = false,
   val name: String?,
   val handle: String?
 )
@@ -46,6 +49,10 @@ internal object BaatCheetAccountStore {
   private const val KEY_TOKEN = "token"
   private const val KEY_USER_ID = "user_id"
   private const val KEY_EMAIL = "email"
+  private const val KEY_PHONE = "phone"
+  private const val KEY_PHONE_SKIPPED = "phone_skipped"
+  private const val KEY_EMAIL_SKIPPED = "email_skipped"
+  private const val KEY_PHONE_REQUIREMENT_SATISFIED = "phone_requirement_satisfied"
   private const val KEY_NAME = "name"
   private const val KEY_HANDLE = "handle"
 
@@ -60,13 +67,20 @@ internal object BaatCheetAccountStore {
     val preferences = preferences(context)
     val token = preferences.getString(KEY_TOKEN, null) ?: return null
     val userId = preferences.getString(KEY_USER_ID, null) ?: return null
-    val email = preferences.getString(KEY_EMAIL, null) ?: return null
+    val email = preferences.getString(KEY_EMAIL, null)?.takeIf(String::isNotBlank)
+    if (!preferences.getBoolean(KEY_PHONE_REQUIREMENT_SATISFIED, false)) return null
+    val phone = preferences.getString(KEY_PHONE, null)?.takeIf(String::isNotBlank)
+    val phoneSkipped = preferences.getBoolean(KEY_PHONE_SKIPPED, false)
+    if (phone == null && !phoneSkipped && !preferences.getBoolean(KEY_PHONE_REQUIREMENT_SATISFIED, false)) return null
     return BaatCheetSession(
       serverUrl = serverUrl(context),
       token = token,
       user = BaatCheetUser(
         id = userId,
         email = email,
+        phone = phone,
+        phoneSkipped = phoneSkipped,
+        emailSkipped = preferences.getBoolean(KEY_EMAIL_SKIPPED, false),
         name = preferences.getString(KEY_NAME, null),
         handle = preferences.getString(KEY_HANDLE, null)
       )
@@ -79,6 +93,10 @@ internal object BaatCheetAccountStore {
       .putString(KEY_TOKEN, session.token)
       .putString(KEY_USER_ID, session.user.id)
       .putString(KEY_EMAIL, session.user.email)
+      .putString(KEY_PHONE, session.user.phone)
+      .putBoolean(KEY_PHONE_SKIPPED, session.user.phoneSkipped)
+      .putBoolean(KEY_EMAIL_SKIPPED, session.user.emailSkipped)
+      .putBoolean(KEY_PHONE_REQUIREMENT_SATISFIED, true)
       .putString(KEY_NAME, session.user.name)
       .putString(KEY_HANDLE, session.user.handle)
       .apply()
@@ -89,6 +107,10 @@ internal object BaatCheetAccountStore {
       .remove(KEY_TOKEN)
       .remove(KEY_USER_ID)
       .remove(KEY_EMAIL)
+      .remove(KEY_PHONE)
+      .remove(KEY_PHONE_SKIPPED)
+      .remove(KEY_EMAIL_SKIPPED)
+      .remove(KEY_PHONE_REQUIREMENT_SATISFIED)
       .remove(KEY_NAME)
       .remove(KEY_HANDLE)
       .apply()
@@ -99,34 +121,49 @@ internal object BaatCheetAccountStore {
 }
 
 internal object BaatCheetApi {
-  suspend fun sendOtp(serverUrl: String, email: String) {
-    post(serverUrl, "/auth/email-otp/send", JSONObject().put("email", email))
+  suspend fun sendOtp(serverUrl: String, email: String, phone: String?, phoneSkipCode: String?) {
+    val body = JSONObject().put("email", email.trim().lowercase())
+    putPhoneOrSkipCode(body, phone, phoneSkipCode)
+    post(serverUrl, "/auth/email-otp/send", body)
   }
 
-  suspend fun verifyOtp(serverUrl: String, email: String, code: String, name: String?): BaatCheetSession {
-    val body = JSONObject()
-      .put("email", email)
-      .put("code", code)
-    if (!name.isNullOrBlank()) {
-      body.put("name", name.trim())
-    }
+  suspend fun verifyOtp(serverUrl: String, email: String, phone: String?, phoneSkipCode: String?, code: String, name: String?, handle: String?): BaatCheetSession {
+    val body = JSONObject().put("email", email.trim().lowercase()).put("code", code.trim())
+    val normalizedPhone = putPhoneOrSkipCode(body, phone, phoneSkipCode)
+    if (!name.isNullOrBlank()) body.put("name", name.trim())
+    if (!handle.isNullOrBlank()) body.put("handle", handle.trim().removePrefix("@").lowercase())
+    return parseSession(serverUrl, post(serverUrl, "/auth/email-otp/verify", body), normalizedPhone)
+  }
 
-    val response = post(serverUrl, "/auth/email-otp/verify", body)
+  suspend fun secretCodeLogin(serverUrl: String, handle: String, name: String?, phone: String?, phoneSkipCode: String?, emailSkipCode: String): BaatCheetSession {
+    val normalizedEmailSkipCode = emailSkipCode.trim().uppercase()
+    require(normalizedEmailSkipCode.matches(Regex("[0-9]{4}[A-Z]{2}"))) { "Email skip code ka format galat hai (jaise 1234AB)." }
+    val body = JSONObject().put("handle", handle.trim().removePrefix("@").lowercase()).put("email_skip_code", normalizedEmailSkipCode)
+    val normalizedPhone = putPhoneOrSkipCode(body, phone, phoneSkipCode)
+    if (!name.isNullOrBlank()) body.put("name", name.trim())
+    return parseSession(serverUrl, post(serverUrl, "/auth/secret-code/login", body), normalizedPhone)
+  }
+
+  private fun putPhoneOrSkipCode(body: JSONObject, phone: String?, phoneSkipCode: String?): String? {
+    val normalizedPhone = phone?.trim()?.replace(" ", "")?.replace("-", "")?.takeIf(String::isNotBlank)
+    val normalizedCode = phoneSkipCode?.trim()?.uppercase()?.takeIf(String::isNotBlank)
+    require((normalizedPhone == null) != (normalizedCode == null)) { "Phone number ya Raj ka phone-skip secret code, dono me se ek zaroor daalein." }
+    if (normalizedPhone != null) {
+      require(normalizedPhone.matches(Regex("\+?[0-9]{7,15}"))) { "Sahi phone number daalein." }
+      body.put("phone", normalizedPhone)
+    }
+    if (normalizedCode != null) {
+      require(normalizedCode.matches(Regex("[A-Z]{3}[0-9]{3}[A-Z]{2}"))) { "Phone-skip code ka format galat hai (jaise ABC123DE)." }
+      body.put("phone_skip_code", normalizedCode)
+    }
+    return normalizedPhone
+  }
+
+  private fun parseSession(serverUrl: String, response: JSONObject, fallbackPhone: String?): BaatCheetSession {
     val user = response.optJSONObject("user") ?: throw BaatCheetApiException("Server response did not include a user.")
-    val token = response.optString("token").takeIf(String::isNotBlank)
-      ?: throw BaatCheetApiException("Server response did not include a login token.")
-    val userId = user.optString("id").takeIf(String::isNotBlank)
-      ?: throw BaatCheetApiException("Server response did not include a user ID.")
-    return BaatCheetSession(
-      serverUrl = normalizeServerUrl(serverUrl),
-      token = token,
-      user = BaatCheetUser(
-        id = userId,
-        email = user.optString("email", email),
-        name = user.optString("name").takeIf(String::isNotBlank),
-        handle = user.optString("handle").takeIf(String::isNotBlank)
-      )
-    )
+    val token = response.optString("token").takeIf(String::isNotBlank) ?: throw BaatCheetApiException("Server response did not include a login token.")
+    val userId = user.optString("id").takeIf(String::isNotBlank) ?: throw BaatCheetApiException("Server response did not include a user ID.")
+    return BaatCheetSession(serverUrl = normalizeServerUrl(serverUrl), token = token, user = BaatCheetUser(id = userId, email = user.optString("email").takeIf(String::isNotBlank), phone = user.optString("phone").takeIf(String::isNotBlank) ?: fallbackPhone, phoneSkipped = user.optBoolean("phone_skipped"), emailSkipped = user.optBoolean("email_skipped"), name = user.optString("name").takeIf(String::isNotBlank), handle = user.optString("handle").takeIf(String::isNotBlank)))
   }
 
   suspend fun chats(session: BaatCheetSession): List<BaatCheetUser> {
@@ -227,7 +264,8 @@ internal object BaatCheetApi {
       array.optJSONObject(index)?.let { user ->
         BaatCheetUser(
           id = user.optString("id"),
-          email = user.optString("email"),
+          email = user.optString("email").takeIf(String::isNotBlank),
+          phone = user.optString("phone").takeIf(String::isNotBlank),
           name = user.optString("name").takeIf(String::isNotBlank),
           handle = user.optString("handle").takeIf(String::isNotBlank)
         )
