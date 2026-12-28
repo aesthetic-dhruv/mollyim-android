@@ -149,7 +149,7 @@ internal object BaatCheetApi {
     val normalizedCode = phoneSkipCode?.trim()?.uppercase()?.takeIf(String::isNotBlank)
     require((normalizedPhone == null) != (normalizedCode == null)) { "Phone number ya Raj ka phone-skip secret code, dono me se ek zaroor daalein." }
     if (normalizedPhone != null) {
-      require(normalizedPhone.matches(Regex("\+?[0-9]{7,15}"))) { "Sahi phone number daalein." }
+      require(normalizedPhone.matches(Regex("[+]?[0-9]{7,15}"))) { "Sahi phone number daalein." }
       body.put("phone", normalizedPhone)
     }
     if (normalizedCode != null) {
