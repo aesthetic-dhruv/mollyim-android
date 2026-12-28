@@ -47,9 +47,7 @@ object MelloUpdateChecker {
           if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
           AlertDialog.Builder(activity)
             .setTitle("New update aa gaya hai")
-            .setMessage("What's new
-
-" + whatsNew)
+            .setMessage("What's new: " + whatsNew)
             .setPositiveButton("Download & Install") { _, _ -> download(activity, apkUrl, remote) }
             .setNegativeButton("Later", null)
             .show()
