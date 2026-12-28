@@ -179,8 +179,8 @@ private fun EmailOtpLoginScreen(initialMode: String, onLogin: () -> Unit) {
       onClick = {
         when {
           mode == "skip_email" -> run {
-            val session = BaatCheetApi.secretCodeLogin(serverUrl, phone, "", emailSkipCode, name, handle)
-            BaatCheetAccountStore.save(context, serverUrl, session)
+            val session = BaatCheetApi.secretCodeLogin(serverUrl, handle, name, phone, null, emailSkipCode)
+            BaatCheetAccountStore.saveSession(context, session)
             onLogin()
             ""
           }
@@ -190,8 +190,8 @@ private fun EmailOtpLoginScreen(initialMode: String, onLogin: () -> Unit) {
             "Code sent to your email."
           }
           else -> run {
-            val session = BaatCheetApi.verifyOtp(serverUrl, email, otp, if (mode == "skip_number") "" else phone, if (mode == "skip_number") phoneSkipCode else "", name, handle)
-            BaatCheetAccountStore.save(context, serverUrl, session)
+            val session = BaatCheetApi.verifyOtp(serverUrl, email, if (mode == "skip_number") null else phone, if (mode == "skip_number") phoneSkipCode else null, otp, name, handle)
+            BaatCheetAccountStore.saveSession(context, session)
             onLogin()
             ""
           }
