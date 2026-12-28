@@ -113,10 +113,10 @@ private fun BaatCheetHomeScreen(session: BaatCheetSession, onLogout: () -> Unit)
   ) {
     Text("BaatCheet", style = MaterialTheme.typography.headlineSmall)
     Text(
-      session.user.name?.takeIf(String::isNotBlank) ?: session.user.email,
+      session.user.name?.takeIf(String::isNotBlank) ?: session.user.email ?: session.user.handle?.let { "@" + it } ?: "BaatCheet",
       style = MaterialTheme.typography.titleMedium
     )
-    Text(session.user.email, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(session.user.email ?: session.user.phone ?: "Email/phone skip login", color = MaterialTheme.colorScheme.onSurfaceVariant)
     session.user.handle?.let {
       Text("@$it", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
