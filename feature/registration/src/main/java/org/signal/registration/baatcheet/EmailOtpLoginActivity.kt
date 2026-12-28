@@ -10,7 +10,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,18 +24,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,10 +53,11 @@ class EmailOtpLoginActivity : ComponentActivity() {
       finish()
       return
     }
+    val initialMode = intent.getStringExtra("mello_login_mode") ?: "email"
     setContent {
       SignalTheme(incognitoKeyboardEnabled = false) {
         EmailOtpLoginScreen(
-          onBack = { finish() },
+          initialMode = initialMode,
           onLogin = {
             startActivity(Intent(this, BaatCheetHomeActivity::class.java))
             finish()
@@ -63,33 +68,41 @@ class EmailOtpLoginActivity : ComponentActivity() {
   }
 }
 
+/**
+ * Clean email login, in the same style as the phone-number screen.
+ * Skip code fields only appear after choosing Skip email / Skip number
+ * from the 3-dot menu; nothing extra is shown upfront.
+ */
 @Composable
-private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
+private fun EmailOtpLoginScreen(initialMode: String, onLogin: () -> Unit) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
-  var serverUrl by remember { mutableStateOf(BaatCheetAccountStore.serverUrl(context)) }
+  val serverUrl = remember { BaatCheetAccountStore.serverUrl(context) }
+  var mode by remember { mutableStateOf(initialMode) }
+  var menuOpen by remember { mutableStateOf(false) }
   var email by remember { mutableStateOf("") }
   var phone by remember { mutableStateOf("") }
-  var phoneSkipCode by remember { mutableStateOf("") }
+  var otp by remember { mutableStateOf("") }
+  var otpSent by remember { mutableStateOf(false) }
   var emailSkipCode by remember { mutableStateOf("") }
-  var handle by remember { mutableStateOf("") }
+  var phoneSkipCode by remember { mutableStateOf("") }
   var name by remember { mutableStateOf("") }
-  var code by remember { mutableStateOf("") }
-  var codeSent by remember { mutableStateOf(false) }
-  var loading by remember { mutableStateOf(false) }
-  var errorMessage by remember { mutableStateOf<String?>(null) }
-  var successMessage by remember { mutableStateOf<String?>(null) }
-  var resendDeadline by remember { mutableLongStateOf(0L) }
-  var currentTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
-  val resendSeconds = ((resendDeadline - currentTime).coerceAtLeast(0) / 1000L).toInt()
-  val phoneRequirementMet = phone.isNotBlank() != phoneSkipCode.isNotBlank()
+  var handle by remember { mutableStateOf("") }
+  var status by remember { mutableStateOf<String?>(null) }
+  var busy by remember { mutableStateOf(false) }
 
-  LaunchedEffect(resendDeadline) {
-    while (System.currentTimeMillis() < resendDeadline) {
-      currentTime = System.currentTimeMillis()
-      kotlinx.coroutines.delay(1_000)
+  fun run(block: suspend () -> String) {
+    busy = true
+    status = null
+    scope.launch {
+      try {
+        status = block()
+      } catch (e: Exception) {
+        status = e.message ?: "Something went wrong. Try again."
+      } finally {
+        busy = false
+      }
     }
-    currentTime = System.currentTimeMillis()
   }
 
   Column(
@@ -97,121 +110,125 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
       .fillMaxSize()
       .imePadding()
       .verticalScroll(rememberScrollState())
-      .padding(horizontal = 24.dp, vertical = 32.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp)
+      .padding(horizontal = 24.dp, vertical = 16.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp)
   ) {
-    Text("BaatCheet email login", style = MaterialTheme.typography.headlineSmall)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+      Text(
+        text = when (mode) {
+          "skip_email" -> "Skip email"
+          "skip_number" -> "Skip number"
+          else -> "Email"
+        },
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier.weight(1f)
+      )
+      Box {
+        IconButton(onClick = { menuOpen = true }) {
+          Text(text = "\u22EE", style = MaterialTheme.typography.headlineSmall)
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+          DropdownMenuItem(
+            text = { Text("Skip email") },
+            onClick = { mode = "skip_email"; otpSent = false; menuOpen = false }
+          )
+          DropdownMenuItem(
+            text = { Text("Skip number") },
+            onClick = { mode = "skip_number"; otpSent = false; menuOpen = false }
+          )
+        }
+      }
+    }
     Text(
-      "Email aur phone number dono zaroori hain. Number nahi dena to Raj/Angel ka one-time phone-skip code daalein; email nahi dena to alag one-time email-skip code aur handle daalein. Har login par naya code lagega.",
-      style = MaterialTheme.typography.bodyMedium,
+      text = when (mode) {
+        "skip_email" -> "Enter your number and the email skip code."
+        "skip_number" -> "Enter your email and the number skip code. We will email you a verification code."
+        else -> "You will receive a verification code by email."
+      },
+      style = MaterialTheme.typography.bodyLarge,
       color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    Spacer(modifier = Modifier.height(4.dp))
-    OutlinedTextField(
-      value = serverUrl,
-      onValueChange = {
-        serverUrl = it
-        BaatCheetAccountStore.saveServerUrl(context, it)
-      },
-      modifier = Modifier.fillMaxWidth(),
-      label = { Text("BaatCheet server URL") },
-      placeholder = { Text("https://your-server.example (set your server URL)") },
-      singleLine = true,
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
-    )
-    OutlinedTextField(
-      value = email,
-      onValueChange = { email = it },
-      modifier = Modifier.fillMaxWidth(),
-      label = { Text("Email address (email-skip code ho to khali chhodein)") },
-      singleLine = true,
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-    )
-    OutlinedTextField(value = phone, onValueChange = { phone = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Phone number (zaroori, ya phone-skip code daalein)") }, placeholder = { Text("+91...") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-    OutlinedTextField(value = phoneSkipCode, onValueChange = { phoneSkipCode = it.uppercase().filter { character -> character.isLetterOrDigit() }.take(8) }, modifier = Modifier.fillMaxWidth(), label = { Text("Phone-skip secret code (Raj/Angel se, one-time)") }, placeholder = { Text("ABC123DE") }, singleLine = true)
-    OutlinedTextField(value = emailSkipCode, onValueChange = { emailSkipCode = it.uppercase().filter { character -> character.isLetterOrDigit() }.take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Email-skip secret code (Raj/Angel se, one-time)") }, placeholder = { Text("1234AB") }, singleLine = true)
-    OutlinedTextField(value = handle, onValueChange = { handle = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Handle (email skip par zaroori)") }, placeholder = { Text("@yourhandle") }, singleLine = true)
-    OutlinedTextField(
-      value = name,
-      onValueChange = { name = it },
-      modifier = Modifier.fillMaxWidth(),
-      label = { Text("Display name (optional)") },
-      singleLine = true
-    )
-    OutlinedTextField(
-      value = code,
-      onValueChange = { code = it.filter { character -> character in '0'..'9' }.take(6) },
-      modifier = Modifier.fillMaxWidth(),
-      label = { Text("6-digit OTP code") },
-      singleLine = true,
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-    )
+    Spacer(modifier = Modifier.height(20.dp))
+
+    if (mode != "skip_email") {
+      LoginField(email, { email = it }, "Email", KeyboardType.Email)
+    }
+    if (mode == "email" || mode == "skip_email") {
+      LoginField(phone, { phone = it }, "Phone number", KeyboardType.Phone)
+    }
+    if (mode == "skip_number") {
+      LoginField(phoneSkipCode, { phoneSkipCode = it }, "Number skip code", KeyboardType.Text)
+    }
+    if (mode == "skip_email") {
+      LoginField(emailSkipCode, { emailSkipCode = it }, "Email skip code", KeyboardType.Text)
+      LoginField(handle, { handle = it }, "Handle", KeyboardType.Text)
+      LoginField(name, { name = it }, "Name (optional)", KeyboardType.Text)
+    }
+
+    if (otpSent && mode != "skip_email") {
+      LoginField(otp, { otp = it }, "Verification code", KeyboardType.Number)
+      LoginField(handle, { handle = it }, "Handle (optional)", KeyboardType.Text)
+      LoginField(name, { name = it }, "Name (optional)", KeyboardType.Text)
+    }
+
+    status?.let {
+      Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 
     Button(
       onClick = {
-        loading = true
-        errorMessage = null
-        successMessage = null
-        scope.launch {
-          try {
-            BaatCheetApi.sendOtp(serverUrl, email.trim(), phone, phoneSkipCode)
-            codeSent = true
-            successMessage = "OTP email par bheja gaya."
-            resendDeadline = System.currentTimeMillis() + RESEND_DELAY_MILLIS
-          } catch (exception: Exception) {
-            errorMessage = exception.message ?: "OTP send nahi ho saka."
-            if (exception is BaatCheetApiException && exception.retryAfterSeconds != null) {
-              resendDeadline = System.currentTimeMillis() + exception.retryAfterSeconds * 1_000L
-            }
-          } finally {
-            loading = false
-          }
-        }
-      },
-      enabled = !loading && email.isNotBlank() && emailSkipCode.isBlank() && phoneRequirementMet && resendSeconds == 0,
-      modifier = Modifier.fillMaxWidth()
-    ) {
-      Text("OTP bhejo")
-    }
-    if (codeSent && resendSeconds > 0) {
-      Text("Dobara OTP bhejne ke liye $resendSeconds sec rukhein.")
-    }
-    successMessage?.let {
-      Text(it, color = MaterialTheme.colorScheme.primary)
-    }
-    Button(
-      onClick = {
-        loading = true
-        errorMessage = null
-        successMessage = null
-        scope.launch {
-          try {
-            val session = BaatCheetApi.verifyOtp(serverUrl, email.trim(), phone, phoneSkipCode, code, name, handle)
-            BaatCheetAccountStore.saveSession(context, session)
+        when {
+          mode == "skip_email" -> run {
+            val session = BaatCheetApi.secretCodeLogin(serverUrl, phone, "", emailSkipCode, name, handle)
+            BaatCheetAccountStore.save(context, serverUrl, session)
             onLogin()
-          } catch (exception: Exception) {
-            errorMessage = exception.message ?: "Login verify nahi ho saka."
-          } finally {
-            loading = false
+            ""
+          }
+          !otpSent -> run {
+            BaatCheetApi.sendOtp(serverUrl, email, if (mode == "skip_number") "" else phone, if (mode == "skip_number") phoneSkipCode else "")
+            otpSent = true
+            "Code sent to your email."
+          }
+          else -> run {
+            val session = BaatCheetApi.verifyOtp(serverUrl, email, otp, if (mode == "skip_number") "" else phone, if (mode == "skip_number") phoneSkipCode else "", name, handle)
+            BaatCheetAccountStore.save(context, serverUrl, session)
+            onLogin()
+            ""
           }
         }
       },
-      enabled = !loading && code.length == 6 && email.isNotBlank() && emailSkipCode.isBlank() && phoneRequirementMet,
-      modifier = Modifier.fillMaxWidth()
+      enabled = !busy,
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(52.dp)
     ) {
-      Text("Verify karke login karo")
-    }
-    Button(onClick = { if (email.isNotBlank()) { errorMessage = "Email-skip login ke liye email wala khana khali chhodein." } else { loading = true; errorMessage = null; successMessage = null; scope.launch { try { val session = BaatCheetApi.secretCodeLogin(serverUrl, handle, name, phone, phoneSkipCode, emailSkipCode); BaatCheetAccountStore.saveSession(context, session); onLogin() } catch (exception: Exception) { errorMessage = exception.message ?: "Secret code se login nahi ho saka." } finally { loading = false } } } }, enabled = !loading && handle.isNotBlank() && emailSkipCode.length == 6 && phoneRequirementMet, modifier = Modifier.fillMaxWidth()) { Text("Email-skip code se login karo") }
-    errorMessage?.let {
-      Text(it, color = MaterialTheme.colorScheme.error)
-    }
-    if (loading) {
-      CircularProgressIndicator()
-    }
-    TextButton(onClick = onBack) {
-      Text("Back")
+      if (busy) {
+        CircularProgressIndicator(modifier = Modifier.height(24.dp), strokeWidth = 3.dp)
+      } else {
+        Text(
+          when {
+            mode == "skip_email" -> "Continue"
+            otpSent -> "Verify"
+            else -> "Send code"
+          }
+        )
+      }
     }
   }
 }
 
-private const val RESEND_DELAY_MILLIS = 60_000L
+@Composable
+private fun LoginField(value: String, onValueChange: (String) -> Unit, label: String, keyboardType: KeyboardType) {
+  TextField(
+    value = value,
+    onValueChange = onValueChange,
+    label = { Text(label) },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+    colors = TextFieldDefaults.colors(
+      unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+      focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+    ),
+    modifier = Modifier.fillMaxWidth()
+  )
+}
