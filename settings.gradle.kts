@@ -72,6 +72,7 @@ if (libsignalClientPath is String) {
 
 // Main app
 include(":app")
+include(":code-generator")
 
 // Core modules
 include(":core:util")
