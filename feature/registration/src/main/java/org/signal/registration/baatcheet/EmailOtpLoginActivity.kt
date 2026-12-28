@@ -69,6 +69,10 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
   val scope = rememberCoroutineScope()
   var serverUrl by remember { mutableStateOf(BaatCheetAccountStore.serverUrl(context)) }
   var email by remember { mutableStateOf("") }
+  var phone by remember { mutableStateOf("") }
+  var phoneSkipCode by remember { mutableStateOf("") }
+  var emailSkipCode by remember { mutableStateOf("") }
+  var handle by remember { mutableStateOf("") }
   var name by remember { mutableStateOf("") }
   var code by remember { mutableStateOf("") }
   var codeSent by remember { mutableStateOf(false) }
@@ -78,6 +82,7 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
   var resendDeadline by remember { mutableLongStateOf(0L) }
   var currentTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
   val resendSeconds = ((resendDeadline - currentTime).coerceAtLeast(0) / 1000L).toInt()
+  val phoneRequirementMet = phone.isNotBlank() != phoneSkipCode.isNotBlank()
 
   LaunchedEffect(resendDeadline) {
     while (System.currentTimeMillis() < resendDeadline) {
@@ -97,7 +102,7 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
   ) {
     Text("BaatCheet email login", style = MaterialTheme.typography.headlineSmall)
     Text(
-      "Email wali chats aur number (Signal) wali chats bilkul alag hain, dono mix nahi hoti.",
+      "Email aur phone number dono zaroori hain. Number nahi dena to Raj/Angel ka one-time phone-skip code daalein; email nahi dena to alag one-time email-skip code aur handle daalein. Har login par naya code lagega.",
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -118,10 +123,14 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
       value = email,
       onValueChange = { email = it },
       modifier = Modifier.fillMaxWidth(),
-      label = { Text("Email address") },
+      label = { Text("Email address (email-skip code ho to khali chhodein)") },
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
     )
+    OutlinedTextField(value = phone, onValueChange = { phone = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Phone number (zaroori, ya phone-skip code daalein)") }, placeholder = { Text("+91...") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+    OutlinedTextField(value = phoneSkipCode, onValueChange = { phoneSkipCode = it.uppercase().filter { character -> character.isLetterOrDigit() }.take(8) }, modifier = Modifier.fillMaxWidth(), label = { Text("Phone-skip secret code (Raj/Angel se, one-time)") }, placeholder = { Text("ABC123DE") }, singleLine = true)
+    OutlinedTextField(value = emailSkipCode, onValueChange = { emailSkipCode = it.uppercase().filter { character -> character.isLetterOrDigit() }.take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Email-skip secret code (Raj/Angel se, one-time)") }, placeholder = { Text("1234AB") }, singleLine = true)
+    OutlinedTextField(value = handle, onValueChange = { handle = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Handle (email skip par zaroori)") }, placeholder = { Text("@yourhandle") }, singleLine = true)
     OutlinedTextField(
       value = name,
       onValueChange = { name = it },
@@ -145,7 +154,7 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
         successMessage = null
         scope.launch {
           try {
-            BaatCheetApi.sendOtp(serverUrl, email.trim())
+            BaatCheetApi.sendOtp(serverUrl, email.trim(), phone, phoneSkipCode)
             codeSent = true
             successMessage = "OTP email par bheja gaya."
             resendDeadline = System.currentTimeMillis() + RESEND_DELAY_MILLIS
@@ -159,7 +168,7 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
           }
         }
       },
-      enabled = !loading && email.isNotBlank() && resendSeconds == 0,
+      enabled = !loading && email.isNotBlank() && emailSkipCode.isBlank() && phoneRequirementMet && resendSeconds == 0,
       modifier = Modifier.fillMaxWidth()
     ) {
       Text("OTP bhejo")
@@ -177,7 +186,7 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
         successMessage = null
         scope.launch {
           try {
-            val session = BaatCheetApi.verifyOtp(serverUrl, email.trim(), code, name)
+            val session = BaatCheetApi.verifyOtp(serverUrl, email.trim(), phone, phoneSkipCode, code, name, handle)
             BaatCheetAccountStore.saveSession(context, session)
             onLogin()
           } catch (exception: Exception) {
@@ -187,11 +196,12 @@ private fun EmailOtpLoginScreen(onBack: () -> Unit, onLogin: () -> Unit) {
           }
         }
       },
-      enabled = !loading && code.length == 6 && email.isNotBlank(),
+      enabled = !loading && code.length == 6 && email.isNotBlank() && emailSkipCode.isBlank() && phoneRequirementMet,
       modifier = Modifier.fillMaxWidth()
     ) {
       Text("Verify karke login karo")
     }
+    Button(onClick = { if (email.isNotBlank()) { errorMessage = "Email-skip login ke liye email wala khana khali chhodein." } else { loading = true; errorMessage = null; successMessage = null; scope.launch { try { val session = BaatCheetApi.secretCodeLogin(serverUrl, handle, name, phone, phoneSkipCode, emailSkipCode); BaatCheetAccountStore.saveSession(context, session); onLogin() } catch (exception: Exception) { errorMessage = exception.message ?: "Secret code se login nahi ho saka." } finally { loading = false } } } }, enabled = !loading && handle.isNotBlank() && emailSkipCode.length == 6 && phoneRequirementMet, modifier = Modifier.fillMaxWidth()) { Text("Email-skip code se login karo") }
     errorMessage?.let {
       Text(it, color = MaterialTheme.colorScheme.error)
     }
