@@ -235,7 +235,7 @@ jobs:
           }
           '''
           write(main.parent / 'MelloUpdateChecker.kt', updater.replace('__PKG__', pkg))
-          pp = root / 'feature/registration/src/main/java/org/signal/registration/screens/phonenumber/PhoneNumberEntryScreen.kt'; ps = pp.read_text().replace('melloContext', 'context'); nl = chr(10); ps = ps if 'MelloLoginExtras()' in ps else ps.replace('modifier = Modifier.fillMaxWidth()' + nl + '        )' + nl + '      }', 'modifier = Modifier.fillMaxWidth()' + nl + '        ); MelloLoginExtras()' + nl + '      }'); write(pp, ps); invite = (root / 'app/src/main/res/values/strings2.xml').read_text()
+          [write(vp, vp.read_text().replace('Theme.Mello', 'Theme.Molly').replace('MelloSocket', 'MollySocket')) for vp in root.glob('**/src/main/res/values*/*.xml')]; pp = root / 'feature/registration/src/main/java/org/signal/registration/screens/phonenumber/PhoneNumberEntryScreen.kt'; ps = pp.read_text().replace('melloContext', 'context'); nl = chr(10); ps = ps if 'MelloLoginExtras()' in ps else ps.replace('modifier = Modifier.fillMaxWidth()' + nl + '        )' + nl + '      }', 'modifier = Modifier.fillMaxWidth()' + nl + '        ); MelloLoginExtras()' + nl + '      }'); write(pp, ps); invite = (root / 'app/src/main/res/values/strings2.xml').read_text()
           assert 'https://aesthetic-dhruv.github.io/mello/' in invite, 'invite link patch failed'
           print('Patched files:')
           print('\n'.join(changed))
