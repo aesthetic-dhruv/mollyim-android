@@ -12,9 +12,9 @@
 
     <style name="Theme.Signal.DayNight.NoActionBar" parent="TextSecure.LightNoActionBar" />
 
-    <style name="Theme.Molly.Dynamic" parent="Theme.Molly.Dynamic.Light" />
-    <style name="Theme.Molly.Dynamic.NoActionBar" parent="Theme.Molly.Dynamic.NoActionBar.Light" />
-    <style name="Theme.Molly.Dynamic.Registration" parent="Theme.Molly.Dynamic.Registration.Light" />
-    <style name="Theme.Molly.Dynamic.ConversationSettings" parent="Theme.Molly.Dynamic.ConversationSettings.Light" />
-    <style name="Theme.Molly.Starting" parent="Theme.Molly.Starting.Light" />
+    <style name="Theme.Mello.Dynamic" parent="Theme.Mello.Dynamic.Light" />
+    <style name="Theme.Mello.Dynamic.NoActionBar" parent="Theme.Mello.Dynamic.NoActionBar.Light" />
+    <style name="Theme.Mello.Dynamic.Registration" parent="Theme.Mello.Dynamic.Registration.Light" />
+    <style name="Theme.Mello.Dynamic.ConversationSettings" parent="Theme.Mello.Dynamic.ConversationSettings.Light" />
+    <style name="Theme.Mello.Starting" parent="Theme.Mello.Starting.Light" />
 </resources>

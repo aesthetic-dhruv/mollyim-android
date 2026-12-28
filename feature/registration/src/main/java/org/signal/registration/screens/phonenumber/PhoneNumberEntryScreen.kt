@@ -287,7 +287,7 @@ private fun OnePaneLayout(
           state = state,
           onEvent = onEvent,
           modifier = Modifier.fillMaxWidth()
-        )
+        ); MelloLoginExtras()
       }
     },
     footer = {
@@ -337,7 +337,7 @@ private fun TwoPaneLayout(
           state = state,
           onEvent = onEvent,
           modifier = Modifier.fillMaxWidth()
-        )
+        ); MelloLoginExtras()
       }
     },
     footer = {
@@ -384,7 +384,7 @@ fun TopAppBar(
         offsetY = 0.dp
       ) {
         DropdownMenus.Item(
-          text = { Text(text = "Skip email") }, onClick = { melloContext.startActivity(android.content.Intent(melloContext, org.signal.registration.baatcheet.EmailOtpLoginActivity::class.java).putExtra("mello_login_mode", "skip_email")); menuController.hide() } ); DropdownMenus.Item(text = { Text(text = "Skip number") }, onClick = { melloContext.startActivity(android.content.Intent(melloContext, org.signal.registration.baatcheet.EmailOtpLoginActivity::class.java).putExtra("mello_login_mode", "skip_number")); menuController.hide() } ); DropdownMenus.Item(text = { Text(text = stringResource(R.string.RegistrationActivity_use_proxy)) },
+          text = { Text(text = "Skip email") }, onClick = { context.startActivity(android.content.Intent(context, org.signal.registration.baatcheet.EmailOtpLoginActivity::class.java).putExtra("mello_login_mode", "skip_email")); menuController.hide() } ); DropdownMenus.Item(text = { Text(text = "Skip number") }, onClick = { context.startActivity(android.content.Intent(context, org.signal.registration.baatcheet.EmailOtpLoginActivity::class.java).putExtra("mello_login_mode", "skip_number")); menuController.hide() } ); DropdownMenus.Item(text = { Text(text = stringResource(R.string.RegistrationActivity_use_proxy)) },
           onClick = {
             RegistrationDependencies.get().proxyConfigCallback?.invoke(context)
             menuController.hide()

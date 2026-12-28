@@ -80,13 +80,14 @@
         <package android:name="com.android.vending" />
     </queries>
 
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:name=".ApplicationContext"
         android:allowBackup="true"
         android:backupAgent=".absbackup.SignalBackupAgent"
         android:enableOnBackInvokedCallback="false"
         android:fullBackupOnly="false"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/mello_logo"
         android:label="@string/app_name"
         android:largeHeap="true"
         android:memtagMode="async"
@@ -970,7 +971,7 @@
             android:name=".RoutingActivityAltYellow"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_heart"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -996,7 +997,7 @@
             android:name=".RoutingActivityAltBubbles"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_xmas"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1022,7 +1023,7 @@
             android:name=".RoutingActivityAltChat"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_neon"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1048,7 +1049,7 @@
             android:name=".RoutingActivityAltNews"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_zen"
+            android:icon="@drawable/mello_logo"
             android:label="@string/app_icon_label_zen"
             android:targetActivity=".MainActivity">
 
@@ -1075,7 +1076,7 @@
             android:name=".RoutingActivityAltNotes"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_notes"
+            android:icon="@drawable/mello_logo"
             android:label="@string/app_icon_label_notes"
             android:targetActivity=".MainActivity">
 
@@ -1102,7 +1103,7 @@
             android:name=".RoutingActivityAltColor"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_signal"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1128,7 +1129,7 @@
             android:name=".RoutingActivityAltDark"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_colorful"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1154,7 +1155,7 @@
             android:name=".RoutingActivityAltDarkVariant"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_gold"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1180,7 +1181,7 @@
             android:name=".RoutingActivityAltWhite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_light"
+            android:icon="@drawable/mello_logo"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1206,7 +1207,7 @@
             android:name=".RoutingActivityAltWaves"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_music"
+            android:icon="@drawable/mello_logo"
             android:label="@string/app_icon_label_music"
             android:targetActivity=".MainActivity">
 
@@ -1233,7 +1234,7 @@
             android:name=".RoutingActivityAltWeather"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_moon"
+            android:icon="@drawable/mello_logo"
             android:label="@string/app_icon_label_moon"
             android:targetActivity=".MainActivity">
 
@@ -1615,5 +1616,5 @@
 
         </provider>
 
-    </application>
+    <activity android:name=".MimoActivity" android:exported="false" android:label="Mimo AI" android:theme="@android:style/Theme.Material.Light.NoActionBar" /></application>
 </manifest>

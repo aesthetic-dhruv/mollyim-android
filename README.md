@@ -1,3 +1,9 @@
+# Mello
+
+Mello is based on Molly, which is based on Signal. All original Molly and Signal licence and copyright notices are retained; this fork is licensed under AGPL-3.0 (see LICENSE). The Android package name is unchanged (im.molly.app), and the colour scheme is kept like Molly. The app checks the GitHub nightly release on open and can download and install updates in-app, showing a What's new section from the release notes.
+
+---
+
 # Molly
 
 [![Test](https://github.com/mollyim/mollyim-android/workflows/Test/badge.svg)](https://github.com/mollyim/mollyim-android/actions)

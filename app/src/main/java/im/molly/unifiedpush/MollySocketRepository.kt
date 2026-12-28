@@ -49,7 +49,7 @@ object MollySocketRepository {
   private const val DEVICE_NAME = "MollySocket"
 
   suspend fun createDevice(): MollySocketDevice {
-    Log.d(TAG, "Creating device for MollySocket")
+    Log.d(TAG, "Creating device for MelloSocket")
 
     val password = Util.getSecret(18)
     val deviceId = verifyNewDevice(password)

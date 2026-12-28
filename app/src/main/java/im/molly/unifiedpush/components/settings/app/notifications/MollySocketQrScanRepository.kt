@@ -50,7 +50,7 @@ object MollySocketQrScanRepository {
         runCatching {
           MollySocketRepository.discoverMollySocketServer(url.toHttpUrl())
         }.getOrElse { e ->
-          Log.e(TAG, "Cannot discover MollySocket", e)
+          Log.e(TAG, "Cannot discover MelloSocket", e)
           false
         }
       }.subscribeOn(Schedulers.io())

@@ -132,7 +132,7 @@ class UnifiedPushRefreshJob private constructor(
     }
 
     if (!airGapped && mollySocketUrl == null) {
-      Log.e(TAG, "Missing MollySocket URL.")
+      Log.e(TAG, "Missing MelloSocket URL.")
       return RegistrationStatus.PENDING
     }
 
@@ -140,7 +140,7 @@ class UnifiedPushRefreshJob private constructor(
       MollySocketRepository.createDevice().also { newDevice ->
         SignalStore.unifiedpush.device = newDevice
         SignalStore.unifiedpush.vapidKeySynced = true
-        Log.d(TAG, "Created new MollySocket device: $newDevice")
+        Log.d(TAG, "Created new MelloSocket device: $newDevice")
       }
     } catch (e: DeviceLimitExceededException) {
       Log.e(TAG, "Device limit exceeded: max ${e.max} devices.")
@@ -158,7 +158,7 @@ class UnifiedPushRefreshJob private constructor(
       }
     }
 
-    Log.d(TAG, "Re-registering $device on MollySocket server...")
+    Log.d(TAG, "Re-registering $device on MelloSocket server...")
 
     val result = MollySocketRepository.registerDeviceOnServer(
       url = mollySocketUrl!!,
@@ -202,7 +202,7 @@ class UnifiedPushRefreshJob private constructor(
   @Throws(IOException::class)
   private fun cleanupMollySocketDevice() {
     if (SignalStore.unifiedpush.airGapped) {
-      Log.d(TAG, "MollySocket is air-gapped, cleanup skipped.")
+      Log.d(TAG, "MelloSocket is air-gapped, cleanup skipped.")
       return
     }
 
@@ -221,7 +221,7 @@ class UnifiedPushRefreshJob private constructor(
   @Throws(IOException::class)
   private fun removeAndClearDevice(device: MollySocketDevice) {
     if (!MollySocketRepository.removeDevice(device)) {
-      throw IOException("Failed to remove MollySocket. Will retry.")
+      throw IOException("Failed to remove MelloSocket. Will retry.")
     }
     clearDevice()
   }
