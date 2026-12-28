@@ -15,12 +15,12 @@
 
     <!-- MOLLY: Theme.Signal.DayNight.NoActionBar now in light_themes.xml -->
 
-    <style name="Theme.Mello.Starting.Light" parent="Theme.SplashScreen">
+    <style name="Theme.Molly.Starting.Light" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/core_ultramarine_icon</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
 
-    <style name="Theme.Mello.Starting.Dark" parent="Theme.SplashScreen">
+    <style name="Theme.Molly.Starting.Dark" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/core_ultramarine_icon_dark</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
@@ -118,7 +118,7 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
-    <style name="Theme.Mello.Material3.Light" parent="@style/Theme.Material3.Light">
+    <style name="Theme.Molly.Material3.Light" parent="@style/Theme.Material3.Light">
         <item name="colorPrimaryInverse">@color/molly_primary_inverse_light</item>
         <item name="colorPrimary">@color/molly_primary_light</item>
         <item name="colorPrimaryDark">@color/molly_primary_light</item>
@@ -167,7 +167,7 @@
         <item name="colorControlActivated">@color/molly_primary_light</item>
     </style>
 
-    <style name="Theme.Mello.Material3.Dark" parent="@style/Theme.Material3.Dark">
+    <style name="Theme.Molly.Material3.Dark" parent="@style/Theme.Material3.Dark">
         <item name="colorPrimaryInverse">@color/molly_primary_inverse_dark</item>
         <item name="colorPrimary">@color/molly_primary_dark</item>
         <item name="colorPrimaryDark">@color/molly_primary_dark</item>
@@ -220,7 +220,7 @@
         <!-- Allows for Overrides -->
     </style>
 
-    <style name="TextSecure.BaseLightTheme" parent="@style/Theme.Mello.Material3.Light">
+    <style name="TextSecure.BaseLightTheme" parent="@style/Theme.Molly.Material3.Light">
         <item name="theme_type">light</item>
         <item name="dynamic_colors">false</item>
         <item name="android:navigationBarColor">@color/molly_surface_light</item>
@@ -398,7 +398,7 @@
         <!-- leave empty to allow overriding -->
     </style>
 
-    <style name="TextSecure.BaseDarkTheme" parent="@style/Theme.Mello.Material3.Dark">
+    <style name="TextSecure.BaseDarkTheme" parent="@style/Theme.Molly.Material3.Dark">
         <item name="theme_type">dark</item>
         <item name="dynamic_colors">false</item>
         <item name="android:navigationBarColor">@color/molly_surface_dark</item>
