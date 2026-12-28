@@ -53,7 +53,7 @@ jobs:
               except Exception:
                   continue
               o = s
-              s = s.replace('https://molly.im/install', 'https://github.com/aesthetic-dhruv/mollyim-android/releases/tag/nightly')
+              s = s.replace('https://molly.im/install', 'https://aesthetic-dhruv.github.io/mello/'); s = s.replace('https://github.com/aesthetic-dhruv/mollyim-android/releases/tag/nightly', 'https://aesthetic-dhruv.github.io/mello/')
               s = re.sub(r'addFlags\(([^)]*FLAG_SECURE[^)]*)\)', r'clearFlags(\1)', s)
               s = re.sub(r'setFlags\(([^,]*FLAG_SECURE[^,]*),\s*[^)]*FLAG_SECURE[^)]*\)', r'clearFlags(\1)', s)
               s = s.replace('putBoolean(SCREEN_SECURITY, true)', 'putBoolean(SCREEN_SECURITY, false)')
@@ -236,7 +236,7 @@ jobs:
           '''
           write(main.parent / 'MelloUpdateChecker.kt', updater.replace('__PKG__', pkg))
           pp = root / 'feature/registration/src/main/java/org/signal/registration/screens/phonenumber/PhoneNumberEntryScreen.kt'; ps = pp.read_text().replace('melloContext', 'context'); nl = chr(10); ps = ps if 'MelloLoginExtras()' in ps else ps.replace('modifier = Modifier.fillMaxWidth()' + nl + '        )' + nl + '      }', 'modifier = Modifier.fillMaxWidth()' + nl + '        ); MelloLoginExtras()' + nl + '      }'); write(pp, ps); invite = (root / 'app/src/main/res/values/strings2.xml').read_text()
-          assert 'https://github.com/aesthetic-dhruv/mollyim-android/releases/tag/nightly' in invite, 'invite link patch failed'
+          assert 'https://aesthetic-dhruv.github.io/mello/' in invite, 'invite link patch failed'
           print('Patched files:')
           print('\n'.join(changed))
           PY
@@ -314,7 +314,7 @@ jobs:
           - App ka naam ab **Mello** hai (visible name Molly se Mello), final logo (arrow flipped) app icon hai, rang Molly jaise hi rakhe hain.
           - **Auto-update:** Mello khulte hi GitHub nightly release check karta hai. Naya build ho to 'New update aa gaya hai' ke saath ye What's new section dikhta hai, aur update app ke andar se hi download/install ho jata hai.
           - Mello, Molly par based hai aur Molly, Signal par based hai. Licence/credit About aur README me saaf likha hai (AGPL-3.0). Package name unchanged hai: im.molly.app.
-          - **Mimo AI:** chat screen par Mimo AI hai, Meta AI jaisa chat. Reply BaatCheet server se aata hai, koi API key app/APK/repo me nahi hai. Server par key set na ho to app saaf dikhata hai: AI abhi taiyaar ho raha hai. - **Login saaf kiya:** pehli screen waisi hi, Continue ke baad number wali screen ke niche same style me email option hai. Upar 3-dot menu me Skip email / Skip number hai; jo chuno, tabhi uska code wala khana khulta hai. - Screenshots allowed hain aur invite link isi nightly release par aata hai.
+          - **Mimo AI:** chat screen par Mimo AI hai, Meta AI jaisa chat. Reply BaatCheet server se aata hai, koi API key app/APK/repo me nahi hai. Server par key set na ho to app saaf dikhata hai: AI abhi taiyaar ho raha hai. - **Login saaf kiya:** pehli screen waisi hi, Continue ke baad number wali screen ke niche same style me email option hai. Upar 3-dot menu me Skip email / Skip number hai; jo chuno, tabhi uska code wala khana khulta hai. - Screenshots allowed hain aur invite link Mello website https://aesthetic-dhruv.github.io/mello/ par khulta hai, wahan se direct download hota hai.
           
           ### Recent changes
           """ + (changes or '- Nightly build') + f"""
