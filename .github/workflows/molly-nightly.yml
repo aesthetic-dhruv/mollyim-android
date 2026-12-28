@@ -82,7 +82,7 @@ jobs:
           keytool -genkeypair -v -keystore /tmp/nightly.jks -alias nightly -keyalg RSA -keysize 2048 -validity 3650 -storepass android -keypass android -dname 'CN=Molly Nightly, O=aesthetic-dhruv, C=IN'
           "$BUILD_TOOLS/apksigner" sign --ks /tmp/nightly.jks --ks-pass pass:android --key-pass pass:android --out Molly-nightly.apk Molly-nightly-aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose Molly-nightly.apk
-          cp code-generator/build/outputs/apk/debug/code-generator-debug.apk The-Code-Generator.apk          ls -lh Molly-nightly.apk The-Code-Generator.apk
+          cp code-generator/build/outputs/apk/debug/code-generator-debug.apk The-Code-Generator.apk          && ls -lh Molly-nightly.apk The-Code-Generator.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Molly-nightly-apk
