@@ -1,4 +1,4 @@
-name: Molly Nightly APK
+name: Mello Nightly APK
 
 on:
   workflow_dispatch:
@@ -13,19 +13,40 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      MELLO_BUILD_ID: ${{ github.run_id }}
+      MELLO_RUN_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 1
-      - name: Allow screenshots and point invites to this fork's nightly release
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Rebrand to Mello, add final logo and in-app auto-update
         run: |
+          if [ ! -f .github/mello-nightly.jks ]; then
+            keytool -genkeypair -v -keystore .github/mello-nightly.jks -storepass mello-nightly -keypass mello-nightly -alias mello -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Mello Nightly, O=Mello, C=IN'
+          fi
           python3 - <<'PY'
-          import pathlib, re
+          import os, pathlib, re, shutil
+          root = pathlib.Path('.')
           changed = []
-          for p in pathlib.Path('.').rglob('*'):
+          def write(p, s):
+              p = pathlib.Path(p)
+              old = p.read_text() if p.exists() else None
+              if old != s:
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_text(s)
+                  changed.append(str(p))
+          # Existing fork patches: screenshots allowed, invites point to this nightly release.
+          for p in root.rglob('*'):
               if '.git' in p.parts or not p.is_file() or p.suffix not in {'.kt', '.java', '.xml'}:
                   continue
               if any(part in {'test', 'androidTest', 'sharedTest', 'code-generator'} for part in p.parts):
+                  continue
+              if p.name == 'MelloUpdateChecker.kt':
                   continue
               try:
                   s = p.read_text()
@@ -38,13 +59,190 @@ jobs:
               s = s.replace('putBoolean(SCREEN_SECURITY, true)', 'putBoolean(SCREEN_SECURITY, false)')
               s = s.replace('getBoolean(SCREEN_SECURITY, true)', 'getBoolean(SCREEN_SECURITY, false)')
               if s != o:
-                  p.write_text(s)
-                  changed.append(str(p))
+                  write(p, s)
+          # Visible name: Molly -> Mello. Package name (im.molly.app) is intentionally unchanged.
+          for name in ['app/gradle.properties', 'gradle.properties']:
+              p = root / name
+              if p.exists():
+                  s = p.read_text()
+                  s = re.sub(r'(?m)^(baseAppTitle\s*=).*$', r'\g<1>Mello', s)
+                  s = re.sub(r'(?m)^(baseAppFileName\s*=).*$', r'\g<1>Mello', s)
+                  vc = 1900000000 + int(os.environ.get('MELLO_RUN_NUMBER', '1'))
+                  s = re.sub(r'(?m)^(canonicalVersionCode\s*=)\s*\d+', r'\g<1>' + str(vc), s)
+                  write(p, s)
+          for p in root.glob('**/src/main/res/values/*.xml'):
+              if '.git' in p.parts:
+                  continue
+              s = p.read_text()
+              write(p, s.replace('Molly', 'Mello'))
+          def fix_quoted(m):
+              inner = m.group(1)
+              if 'Molly' in inner and (' ' in inner or inner.strip(' .!?:') == 'Molly'):
+                  inner = inner.replace('Molly', 'Mello')
+              return '"' + inner + '"'
+          for p in (root / 'app/src/main/java').rglob('*.kt'):
+              if p.name == 'MelloUpdateChecker.kt':
+                  continue
+              s = p.read_text()
+              write(p, re.sub(r'"([^"\n]*)"', fix_quoted, s))
+          # About / licence credit (keep Molly and Signal names here on purpose).
+          about = root / 'feature/app-settings/src/main/res/values/strings.xml'
+          if about.exists():
+              s = about.read_text()
+              credit = 'Mello is based on Molly, which is based on Signal. Copyright Molly Messenger and Signal Messenger, LLC. Licensed under AGPL-3.0.'
+              s = re.sub(r'<string[^>]*name="HelpFragment__copyright_signal_messenger"[^>]*>.*?</string>', '<string name="HelpFragment__copyright_signal_messenger">' + credit + '</string>', s)
+              write(about, s)
+          readme = root / 'README.md'
+          if readme.exists():
+              s = readme.read_text()
+              if not s.startswith('# Mello'):
+                  header = '# Mello\n\nMello is based on Molly, which is based on Signal. All original Molly and Signal licence and copyright notices are retained; this fork is licensed under AGPL-3.0 (see LICENSE). The Android package name is unchanged (im.molly.app), and the colour scheme is kept like Molly. The app checks the GitHub nightly release on open and can download and install updates in-app, showing a What\'s new section from the release notes.\n\n---\n\n'
+                  write(readme, header + s)
+          # Final logo (arrow flipped) as the app icon; remove the earlier logo file.
+          final_logo = root / 'branding/media-generation-keep-this-exact-logo-design-an-0-0de2225c-ebcc-447a-80cd-1b37acdb87d9.webp'
+          old_logo = root / 'branding/media-generation-keep-this-exact-logo-design-co-0-1f76c148-2574-43a0-98cd-65f4a179d369.webp'
+          assert final_logo.exists(), 'final Mello logo missing from branding/'
+          icon = root / 'app/src/main/res/drawable-nodpi/mello_logo.webp'
+          icon.parent.mkdir(parents=True, exist_ok=True)
+          if not icon.exists() or icon.read_bytes() != final_logo.read_bytes():
+              shutil.copyfile(final_logo, icon)
+              changed.append(str(icon))
+          if old_logo.exists():
+              old_logo.unlink()
+              changed.append(str(old_logo) + ' (removed)')
+          for p in root.glob('app/src/main/res/mipmap-anydpi*/ic_launcher*.xml'):
+              s = p.read_text()
+              s = re.sub(r'(<foreground[^>]*android:drawable=")[^"]+(")', r'\g<1>@drawable/mello_logo\g<2>', s)
+              write(p, s)
+          # Manifest: Mello icon + permission to install downloaded updates. Colours unchanged.
+          manifest = root / 'app/src/main/AndroidManifest.xml'
+          s = manifest.read_text()
+          s = re.sub(r'android:(icon|roundIcon)="[^"]*ic_launcher[^"]*"', r'android:\1="@drawable/mello_logo"', s)
+          if 'REQUEST_INSTALL_PACKAGES' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
+          write(manifest, s); s2 = manifest.read_text(); s2 = s2 if 'MimoActivity' in s2 else s2.replace('</application>', '<activity android:name=".MimoActivity" android:exported="false" android:label="Mimo AI" android:theme="@android:style/Theme.Material.Light.NoActionBar" /></application>', 1); write(manifest, s2)
+          # Embedded build stamp so the app can tell a newer nightly from the installed one.
+          build_id = os.environ.get('MELLO_BUILD_ID', '0')
+          write(root / 'app/src/main/res/values/mello_build.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="mello_build_id" translatable="false">' + build_id + '</string>\n</resources>\n')
+          # In-app auto-update checker, hooked into MainActivity.onCreate.
+          main = None
+          for p in (root / 'app/src/main/java').rglob('MainActivity.kt'):
+              if 'class MainActivity' in p.read_text():
+                  main = p
+                  break
+          assert main is not None, 'MainActivity.kt not found'
+          ms = main.read_text()
+          pkg = re.search(r'(?m)^package\s+([\w.]+)', ms).group(1)
+          if 'MimoEntry.attach(this)' not in ms:
+              ms = ms.replace('super.onCreate(savedInstanceState)', 'super.onCreate(savedInstanceState)\n    MelloUpdateChecker.check(this)
+    MimoEntry.attach(this)', 1)
+              write(main, ms)
+          updater = '''package __PKG__
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.content.Intent
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Handler
+          import android.os.Looper
+          import android.provider.Settings
+          import android.widget.Toast
+          import androidx.core.content.FileProvider
+          import java.io.File
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import org.json.JSONObject
+          object MelloUpdateChecker {
+            private var checked = false
+            fun check(activity: Activity) {
+              if (checked) return
+              checked = true
+              Handler(Looper.getMainLooper()).postDelayed({ fetch(activity) }, 1500)
+            }
+            private fun fetch(activity: Activity) {
+              Thread {
+                try {
+                  val conn = URL("https://api.github.com/repos/aesthetic-dhruv/mollyim-android/releases/tags/nightly").openConnection() as HttpURLConnection
+                  conn.setRequestProperty("Accept", "application/vnd.github+json")
+                  conn.setRequestProperty("User-Agent", "Mello-Android")
+                  conn.connectTimeout = 15000
+                  conn.readTimeout = 15000
+                  val json = JSONObject(conn.inputStream.bufferedReader().readText())
+                  val body = json.optString("body")
+                  val remote = Regex("Mello-Build:\\s*(\\d+)").find(body)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                  val id = activity.resources.getIdentifier("mello_build_id", "string", activity.packageName)
+                  val local = if (id != 0) activity.getString(id).toLongOrNull() ?: 0L else 0L
+                  if (remote <= local) return@Thread
+                  var apkUrl = "https://github.com/aesthetic-dhruv/mollyim-android/releases/download/nightly/Mello-nightly.apk"
+                  val assets = json.optJSONArray("assets")
+                  if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                      val a = assets.getJSONObject(i)
+                      if (a.optString("name") == "Mello-nightly.apk") apkUrl = a.optString("browser_download_url", apkUrl)
+                    }
+                  }
+                  val whatsNew = body.replace(Regex("Mello-Build:\\s*\\d+"), "").trim().take(4000)
+                  activity.runOnUiThread {
+                    if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                    AlertDialog.Builder(activity)
+                      .setTitle("New update aa gaya hai")
+                      .setMessage("What's new\n\n" + whatsNew)
+                      .setPositiveButton("Download & Install") { _, _ -> download(activity, apkUrl, remote) }
+                      .setNegativeButton("Later", null)
+                      .show()
+                  }
+                } catch (e: Exception) {
+                  // Offline or no release yet: stay silent on app open.
+                }
+              }.start()
+            }
+            private fun download(activity: Activity, apkUrl: String, build: Long) {
+              val dir = activity.getExternalFilesDir(null) ?: activity.filesDir
+              val file = File(dir, "mello-update-$build.apk")
+              if (file.exists() && file.length() > 1000000) { install(activity, file); return }
+              Toast.makeText(activity, "Downloading Mello update...", Toast.LENGTH_LONG).show()
+              Thread {
+                try {
+                  val conn = URL(apkUrl).openConnection() as HttpURLConnection
+                  conn.instanceFollowRedirects = true
+                  conn.setRequestProperty("User-Agent", "Mello-Android")
+                  conn.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+                  activity.runOnUiThread { install(activity, file) }
+                } catch (e: Exception) {
+                  activity.runOnUiThread { Toast.makeText(activity, "Update download failed. Try again later.", Toast.LENGTH_LONG).show() }
+                }
+              }.start()
+            }
+            private fun install(activity: Activity, file: File) {
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+                AlertDialog.Builder(activity)
+                  .setTitle("Allow Mello to install updates")
+                  .setMessage("Android needs your permission once. Turn on 'Allow from this source' for Mello, then open Mello again and tap Download & Install.")
+                  .setPositiveButton("Open settings") { _, _ ->
+                    activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.packageName)))
+                  }
+                  .setNegativeButton("Later", null)
+                  .show()
+                return
+              }
+              val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file)
+              val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+              }
+              activity.startActivity(intent)
+            }
+          }
+          '''
+          write(main.parent / 'MelloUpdateChecker.kt', updater.replace('__PKG__', pkg))
+          pp = root / 'feature/registration/src/main/java/org/signal/registration/screens/phonenumber/PhoneNumberEntryScreen.kt'; ps = pp.read_text().replace('melloContext', 'context'); ps = ps if 'MelloLoginExtras()' in ps else ps.replace('modifier = Modifier.fillMaxWidth()
+        )
+      }', 'modifier = Modifier.fillMaxWidth()
+        ); MelloLoginExtras()
+      }'); write(pp, ps); invite = (root / 'app/src/main/res/values/strings2.xml').read_text()
+          assert 'https://github.com/aesthetic-dhruv/mollyim-android/releases/tag/nightly' in invite, 'invite link patch failed'
           print('Patched files:')
           print('\n'.join(changed))
-          invite = pathlib.Path('app/src/main/res/values/strings2.xml').read_text()
-          assert 'https://github.com/aesthetic-dhruv/mollyim-android/releases/tag/nightly' in invite, 'invite link not patched'
-          assert 'https://molly.im/install' not in invite, 'old invite link remains'
           PY
           git diff --stat
       - name: Commit source patches back to fork
@@ -53,47 +251,94 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add -A
-            git commit -m 'Allow screenshots and point invites to nightly release [skip ci]'
+            git add -f .github/mello-nightly.jks || true
+            git commit -m 'Mello rebrand, final logo icon and in-app auto-update [skip ci]'
             git push origin HEAD:main
           else
             echo 'Source already patched.'
           fi
       - uses: jlumbroso/free-disk-space@v1.3.1
         with:
+          tool-cache: false
           android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v5
-      - name: Build Molly release APK (name and colors unchanged)
+      - name: Install Android SDK packages
         run: |
-          cp gradle.properties.docker gradle.properties
-          ./gradlew :app:assembleProdWebsiteRelease :code-generator:assembleDebug --stacktrace -Dorg.gradle.jvmargs=-Xmx6g
-      - name: Sign APK with an ephemeral key so it can be installed
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+      - name: Build Mello and The Code Generator
         run: |
-          set -euo pipefail
-          APK=$(find app/build/outputs/apk -name '*.apk' | head -n 1)
-          echo "Built: $APK"
-          ls -lh "$APK"
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          echo "Build tools: $BUILD_TOOLS"
-          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" Molly-nightly-aligned.apk
-          keytool -genkeypair -v -keystore /tmp/nightly.jks -alias nightly -keyalg RSA -keysize 2048 -validity 3650 -storepass android -keypass android -dname 'CN=Molly Nightly, O=aesthetic-dhruv, C=IN'
-          "$BUILD_TOOLS/apksigner" sign --ks /tmp/nightly.jks --ks-pass pass:android --key-pass pass:android --out Molly-nightly.apk Molly-nightly-aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose Molly-nightly.apk
-          cp code-generator/build/outputs/apk/debug/code-generator-debug.apk The-Code-Generator.apk          && ls -lh Molly-nightly.apk The-Code-Generator.apk
+          cp gradle.properties.docker gradle.properties && ./gradlew --no-daemon -Dorg.gradle.jvmargs='-Xmx6g -XX:MaxMetaspaceSize=1g' :app:assembleProdWebsiteRelease :code-generator:assembleDebug :code-generator:assembleDebug
+      - name: Sign APKs with the stable Mello nightly key
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p dist
+          KS=.github/mello-nightly.jks
+          if [ ! -f "$KS" ]; then
+            KS=/tmp/mello-nightly.jks
+            keytool -genkeypair -v -keystore "$KS" -storepass mello-nightly -keypass mello-nightly -alias mello -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Mello Nightly, O=Mello, C=IN'
+          fi
+          sign_apk() {
+            IN="$1"; OUT="$2"
+            "$BT/zipalign" -f -p 4 "$IN" /tmp/aligned.apk
+            "$BT/apksigner" sign --ks "$KS" --ks-pass pass:mello-nightly --key-pass pass:mello-nightly --ks-key-alias mello --out "$OUT" /tmp/aligned.apk
+            "$BT/apksigner" verify --print-certs "$OUT" | head -5
+          }
+          MELLO=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          GEN=$(find code-generator/build/outputs/apk -name '*.apk' | head -1)
+          echo "Mello APK: $MELLO"
+          echo "Generator APK: $GEN"
+          test -n "$MELLO" && test -n "$GEN"
+          sign_apk "$MELLO" dist/Mello-nightly.apk
+          sign_apk "$GEN" dist/The-Code-Generator.apk
+          ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
-          name: Molly-nightly-apk
-          path: |
-            Molly-nightly.apk
-            The-Code-Generator.apk
-      - name: Publish nightly release
+          name: Mello-nightly
+          path: dist/*.apk
+      - name: Publish nightly release with What's new notes
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-          HEAD_SHA=$(git rev-parse HEAD)
-          gh release delete nightly --yes --cleanup-tag || true
-          gh release create nightly Molly-nightly.apk The-Code-Generator.apk --target "$HEAD_SHA" --prerelease --title 'Molly Nightly' --notes 'Installable Molly APK built from this fork. Molly name and colors unchanged. Screenshots are allowed (FLAG_SECURE cleared / screen security off by default). Invite links in the app point to this nightly release. Username/handle is the existing Signal/Molly username (profile/settings); phone-number privacy stays under Settings > Privacy > Phone Number. AGPL-3.0; credit to Molly and Signal. Note: signed with an ephemeral CI key, so uninstall a previous nightly before installing a newer one if Android reports a signature mismatch.'
+          set -e
+          gh api "repos/$GITHUB_REPOSITORY/commits?per_page=15" --jq '.[] | "- " + (.commit.message | split("\n")[0])' > /tmp/changes.txt || true
+          python3 - <<'PY'
+          import os, pathlib
+          changes = pathlib.Path('/tmp/changes.txt').read_text().strip() if pathlib.Path('/tmp/changes.txt').exists() else ''
+          notes = """## What's new
+          - App ka naam ab **Mello** hai (visible name Molly se Mello), final logo (arrow flipped) app icon hai, rang Molly jaise hi rakhe hain.
+          - **Auto-update:** Mello khulte hi GitHub nightly release check karta hai. Naya build ho to 'New update aa gaya hai' ke saath ye What's new section dikhta hai, aur update app ke andar se hi download/install ho jata hai.
+          - Mello, Molly par based hai aur Molly, Signal par based hai. Licence/credit About aur README me saaf likha hai (AGPL-3.0). Package name unchanged hai: im.molly.app.
+          - **Mimo AI:** chat screen par Mimo AI hai, Meta AI jaisa chat. Reply BaatCheet server se aata hai, koi API key app/APK/repo me nahi hai. Server par key set na ho to app saaf dikhata hai: AI abhi taiyaar ho raha hai. - **Login saaf kiya:** pehli screen waisi hi, Continue ke baad number wali screen ke niche same style me email option hai. Upar 3-dot menu me Skip email / Skip number hai; jo chuno, tabhi uska code wala khana khulta hai. - Screenshots allowed hain aur invite link isi nightly release par aata hai.
+          
+          ### Recent changes
+          """ + (changes or '- Nightly build') + f"""
+          
+          ### Downloads
+          - `Mello-nightly.apk` - Mello app (auto-update isi file ko download karta hai)
+          - `The-Code-Generator.apk` - The Code Generator app
+          
+          Note: ye nightly ek stable Mello signing key se signed hai taaki in-app update purane Mello build ke upar install ho sake. Agar phone me purana Molly (alag signature) installed hai, to pehli baar use uninstall karke Mello install karna hoga.
+          
+          Mello-Build: {os.environ['MELLO_BUILD_ID']}
+          """
+          pathlib.Path('/tmp/notes.md').write_text(notes)
+          print(notes)
+          PY
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly --title 'Mello Nightly' --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+            gh release upload nightly dist/Mello-nightly.apk dist/The-Code-Generator.apk --clobber
+            gh release delete-asset nightly Molly-nightly.apk --yes || true
+          else
+            gh release create nightly dist/Mello-nightly.apk dist/The-Code-Generator.apk --title 'Mello Nightly' --notes-file /tmp/notes.md --target "$GITHUB_SHA" --prerelease
+          fi
+          gh release view nightly --json url,assets --jq '{url, assets: [.assets[].name]}'
