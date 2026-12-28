@@ -25,7 +25,7 @@ jobs:
           for p in pathlib.Path('.').rglob('*'):
               if '.git' in p.parts or not p.is_file() or p.suffix not in {'.kt', '.java', '.xml'}:
                   continue
-              if any(part in {'test', 'androidTest', 'sharedTest'} for part in p.parts):
+              if any(part in {'test', 'androidTest', 'sharedTest', 'code-generator'} for part in p.parts):
                   continue
               try:
                   s = p.read_text()
@@ -86,7 +86,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Molly-nightly-apk
-          path: Molly-nightly.apk
+          path: |
+            Molly-nightly.apk
+            The-Code-Generator.apk
       - name: Publish nightly release
         env:
           GH_TOKEN: ${{ github.token }}
