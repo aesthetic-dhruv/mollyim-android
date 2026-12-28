@@ -134,7 +134,7 @@ jobs:
           ms = main.read_text()
           pkg = re.search(r'(?m)^package\s+([\w.]+)', ms).group(1)
           if 'MimoEntry.attach(this)' not in ms:
-              ms = ms.replace('super.onCreate(savedInstanceState)', 'super.onCreate(savedInstanceState)\n    MelloUpdateChecker.check(this)' + chr(10) +' + chr(10) +
+              ms = ms.replace('super.onCreate(savedInstanceState)', 'super.onCreate(savedInstanceState)\n    MelloUpdateChecker.check(this)' + chr(10) +
               '    MimoEntry.attach(this)', 1)
               write(main, ms)
           updater = '''package __PKG__
