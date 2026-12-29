@@ -431,7 +431,7 @@ import org.signal.core.util.R as CoreUtilsR
 /**
  * A single unified fragment for Conversations.
  */
-class ConversationFragment :
+private var allowEmptySelection = false; class ConversationFragment :
   LoggingFragment(),
   ReactWithAnyEmojiBottomSheetDialogFragment.Callback,
   ReactionsBottomSheetDialogFragment.Callback,
@@ -5044,7 +5044,7 @@ class ConversationFragment :
       onMessageRequestAccept()
     }
 
-    override fun handleDeleteConversation() {
+    override fun handleSelectMessages() { allowEmptySelection = true; startActionMode() }; override fun handleDeleteAllMessages() { handleDeleteConversation() }; override fun handleDeleteConversation() {
       onDeleteConversation()
     }
 
