@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.audio;
 
-import android.media.MediaRecorder;
+import android.content.Context; import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
 
@@ -20,7 +20,7 @@ public class MediaRecorderWrapper implements Recorder {
   private static final int    CHANNELS          = 1;
   private static final int    BIT_RATE          = 32000;
 
-  private MediaRecorder recorder = null;
+  private final Context context; public MediaRecorderWrapper(Context context) { this.context = context.getApplicationContext(); } private MediaRecorder recorder = null;
   
   private ParcelFileDescriptor outputFileDescriptor;
 
@@ -32,7 +32,7 @@ public class MediaRecorderWrapper implements Recorder {
     recorder = new MediaRecorder();
 
     try {
-      recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+      recorder.setAudioSource(MediaRecorder.AudioSource.MIC); BuiltInMicrophone.prefer(context, recorder);
       recorder.setOutputFormat(MediaRecorder.OutputFormat.AAC_ADTS);
       recorder.setOutputFile(fileDescriptor.getFileDescriptor());
       recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
