@@ -63,4 +63,7 @@
 
     </item>
 
+    <item android:id="@+id/menu_select_messages" android:title="Select messages" app:showAsAction="never" android:orderInCategory="100" />
+    <item android:id="@+id/menu_delete_all_messages" android:title="Delete all messages" app:showAsAction="never" android:orderInCategory="101" />
+    <item android:id="@+id/menu_delete_chat" android:title="Delete chat" app:showAsAction="never" android:orderInCategory="102" />
 </menu>
