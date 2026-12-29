@@ -235,7 +235,7 @@ internal object ConversationOptionsMenu {
         R.id.menu_unblock -> callback.handleUnblock()
         R.id.menu_report_spam -> callback.handleReportSpam()
         R.id.menu_accept -> callback.handleMessageRequestAccept()
-        R.id.menu_delete_chat -> callback.handleDeleteConversation()
+        R.id.menu_delete_chat -> callback.handleDeleteConversation(); R.id.menu_select_messages -> callback.handleSelectMessages(); R.id.menu_delete_all_messages -> callback.handleDeleteAllMessages()
         R.id.edittext_bold,
         R.id.edittext_italic,
         R.id.edittext_strikethrough,
@@ -307,7 +307,7 @@ internal object ConversationOptionsMenu {
     fun handleUnblock()
     fun handleReportSpam()
     fun handleMessageRequestAccept()
-    fun handleDeleteConversation()
+    fun handleDeleteConversation(); fun handleSelectMessages(); fun handleDeleteAllMessages()
     fun handleExportChat()
   }
 }
