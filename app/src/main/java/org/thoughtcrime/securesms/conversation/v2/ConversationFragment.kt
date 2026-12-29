@@ -1586,7 +1586,7 @@ private var allowEmptySelection = false; class ConversationFragment :
     return actionModeTopBarStub.resolved() && actionModeTopBarView.isVisible
   }
 
-  private fun finishActionMode() {
+  private fun finishActionMode() { allowEmptySelection = false;
     viewModel.setIsInActionMode(false)
 
     if (actionModeTopBarStub.resolved()) {
@@ -3196,7 +3196,7 @@ private var allowEmptySelection = false; class ConversationFragment :
   private fun setCorrectActionModeMenuVisibility() {
     val selectedParts = adapter.selectedItems
 
-    if (isActionModeStarted() && selectedParts.isEmpty()) {
+    if (isActionModeStarted() && selectedParts.isEmpty() && !allowEmptySelection) {
       finishActionMode()
       return
     }
@@ -4012,7 +4012,7 @@ private var allowEmptySelection = false; class ConversationFragment :
 
       adapter.removeFromSelection(expired)
 
-      if (adapter.selectedItems.isEmpty()) {
+      if (adapter.selectedItems.isEmpty() && !allowEmptySelection) {
         finishActionMode()
       } else {
         setActionModeTitle(calculateSelectedItemCount())
@@ -4577,7 +4577,7 @@ private var allowEmptySelection = false; class ConversationFragment :
         }
         binding.conversationItemRecycler.invalidateItemDecorations()
 
-        if (adapter.selectedItems.isEmpty()) {
+        if (adapter.selectedItems.isEmpty() && !allowEmptySelection) {
           finishActionMode()
         } else {
           setCorrectActionModeMenuVisibility()
