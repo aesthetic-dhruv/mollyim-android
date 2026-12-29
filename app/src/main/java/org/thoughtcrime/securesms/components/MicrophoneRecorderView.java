@@ -122,7 +122,7 @@ public final class MicrophoneRecorderView extends FrameLayout implements View.On
   public boolean onTouch(View v, final MotionEvent event) {
     boolean isMicPossiblyInUse = false;
     if (audioManager != null) {
-      isMicPossiblyInUse = audioManager.getMode() == AudioManager.MODE_IN_COMMUNICATION || audioManager.getMode() == AudioManager.MODE_IN_CALL;
+      isMicPossiblyInUse = audioManager.getMode() == AudioManager.MODE_RINGTONE || audioManager.getMode() == AudioManager.MODE_IN_CALL;
     }
     switch (event.getAction()) {
       case MotionEvent.ACTION_DOWN:
