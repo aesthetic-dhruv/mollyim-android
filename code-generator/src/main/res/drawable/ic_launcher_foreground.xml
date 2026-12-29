@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mello-style mark: gradient chat bubble holding a code symbol. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M38,27 L70,27 A11,11 0 0 1 81,38 L81,63 A11,11 0 0 1 70,74 L47,74 L33,87 L33,74 L38,74 A11,11 0 0 1 27,63 L27,38 A11,11 0 0 1 38,27 Z"
+        android:fillColor="#160B38" android:fillAlpha="0.55"
+        android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:startX="27" android:startY="27" android:endX="81" android:endY="81" android:type="linear">
+                <item android:offset="0" android:color="#A855F7" />
+                <item android:offset="0.55" android:color="#6366F1" />
+                <item android:offset="1" android:color="#0EA5E9" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M45,43 L36,51 L45,59" android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M63,43 L72,51 L63,59" android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M58,41 L50,61" android:fillColor="@android:color/transparent"
+        android:strokeColor="#38BDF8" android:strokeWidth="6" android:strokeLineCap="round" />
+    <path android:pathData="M79,22 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" android:fillColor="#38BDF8" />
+</vector>
