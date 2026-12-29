@@ -281,7 +281,7 @@ private fun OnePaneLayout(
           state = state,
           onEvent = onEvent,
           modifier = Modifier.fillMaxWidth()
-        )
+        ); MelloLoginExtras()
       }
     },
     footer = {
@@ -331,7 +331,7 @@ private fun TwoPaneLayout(
           state = state,
           onEvent = onEvent,
           modifier = Modifier.fillMaxWidth()
-        )
+        ); MelloLoginExtras()
       }
     },
     footer = {
