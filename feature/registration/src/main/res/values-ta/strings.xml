@@ -13,7 +13,7 @@
     <!-- Displayed as a title at the top of the screen -->
     <string name="GrantPermissionsFragment__allow_permissions">பெர்மீஷன்களை அனுமதித்தல்</string>
     <!-- Displayed as a subtitle at the top of the screen -->
-    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">உங்களுக்குத் தெரிந்தவர்களுக்கு மெசேஜ் அனுப்ப உதவ, Molly இந்த அனுமதிகளைக் கோரும். </string>
+    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">உங்களுக்குத் தெரிந்தவர்களுக்கு மெசேஜ் அனுப்ப உதவ, Mello இந்த அனுமதிகளைக் கோரும். </string>
     <!-- Displayed as a text-only action button at the bottom start of the screen -->
     <string name="GrantPermissionsFragment__not_now">இப்போது வேண்டாம்</string>
     <!-- Displayed as an action button at the bottom end of the screen -->
@@ -44,7 +44,6 @@
     <string name="RegistrationActivity_select_a_country">ஒரு நாட்டைத் தேர்வு செய்யுங்கள்</string>
     <string name="RegistrationActivity_phone_number_description">தொலைபேசி எண்</string>
     <!-- Label the phone number field takes on when what has been typed reads as an account ID rather than a number -->
-    <string name="RegistrationActivity_account_id">கணக்கு ID</string>
     <!-- Error shown beneath the phone number field when the entered number is not valid -->
     <string name="RegistrationActivity_not_a_valid_phone_number">சரியான தொலைபேசி எண் அல்ல</string>
     <!-- Dialog title shown when the entered phone number is rejected as invalid -->
@@ -53,9 +52,7 @@
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">நீங்கள் உள்ளிட்ட எண் சரியானதாகத் தெரியவில்லை. நாட்டுக் குறியீடு மற்றும் தொலைபேசி எண்ணைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
     <string name="RegistrationActivity_next">அடுத்தது</string>
     <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
-    <string name="RegistrationActivity_register_without_number">தொலைபேசி எண் இல்லாமல் பதிவுசெய்க</string>
     <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
-    <string name="RegistrationActivity_use_account_id">கணக்கி ID-ஐ உபயோகி</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">கீழே உள்ள தொலைபேசி எண் சரியானதா?</string>
     <!-- Dialog body to confirm phone number -->
@@ -137,7 +134,7 @@
     <!-- Clickable substring linking to contacting support within VerificationCodeScreen__support_bottom_sheet_body_call_to_action -->
     <string name="VerificationCodeScreen__support_bottom_sheet_cta_contact_support_substring">தொடர்பு ஆதரவு</string>
     <!-- Email subject used when contacting support from the verification code screen -->
-    <string name="VerificationCodeScreen__contact_support_email_subject">Molly பதிவு - அண்ட்ராய்டு க்கான சரிபார்ப்புக் குறியீடு</string>
+    <string name="VerificationCodeScreen__contact_support_email_subject">Mello பதிவு - அண்ட்ராய்டு க்கான சரிபார்ப்புக் குறியீடு</string>
     <!-- Text placed in the body of the support email composed from the verification code screen. Used to route the request, so it is not translated. -->
   <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Signal Registration - Verification Code for Android</string> -->
     <!-- URL opened for troubleshooting steps from the verification code screen -->
@@ -286,7 +283,6 @@
     <!-- Button to link an existing Signal account to this device -->
     <string name="WelcomeScreen__link_your_account">உங்கள் கணக்கை இணைக்கவும்</string>
     <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">சிக்னலில் இணையவில்லையா?</string>
     <!-- Button to create a new Signal account -->
     <string name="WelcomeScreen__create_account">கணக்கை உருவாக்கவும்</string>
 
@@ -322,7 +318,7 @@
     <!-- Body for the invalid backup version dialog -->
     <string name="RemoteRestoreScreen__update_latest">சிக்னலின் இந்தப் பதிப்பினால் உங்கள் காப்புப்பிரதியை மீட்டெடுக்க முடியாது. அண்மைய பதிப்புக்குப் புதுப்பித்து மீண்டும் முயலுங்கள்.</string>
     <!-- Button to update Signal -->
-    <string name="RemoteRestoreScreen__update_signal">Molly லைப் புதுப்பிக்கவும்</string>
+    <string name="RemoteRestoreScreen__update_signal">Mello லைப் புதுப்பிக்கவும்</string>
     <!-- Button to dismiss update dialog -->
     <string name="RemoteRestoreScreen__not_now">இப்போது வேண்டாம்</string>
     <!-- Title for unrecoverable backup failure dialog -->
@@ -457,7 +453,7 @@
     <!-- Labels the button in the no-data-to-restore dialog that lets the user contact support. -->
     <string name="PinEntryScreen__contact_support">ஆதரவைத் தொடர்பு கொள்க</string>
     <!-- Subject line of the support email composed when the user contacts support about PIN entry. -->
-    <string name="PinEntryScreen__contact_support_email_subject">Molly பதிவு - Android க்கான PIN உடன் உதவி தேவை</string>
+    <string name="PinEntryScreen__contact_support_email_subject">Mello பதிவு - Android க்கான PIN உடன் உதவி தேவை</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about PIN entry. Used to route the request, so it is not translated. -->
   <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Need Help with PIN for Android</string> -->
 

@@ -13,7 +13,7 @@
     <!-- Displayed as a title at the top of the screen -->
     <string name="GrantPermissionsFragment__allow_permissions">Рұқсаттар беру</string>
     <!-- Displayed as a subtitle at the top of the screen -->
-    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">Сіз білетін адамдарға хат жазуға көмектесу үшін Molly осы рұқсаттарды сұрайды. </string>
+    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">Сіз білетін адамдарға хат жазуға көмектесу үшін Mello осы рұқсаттарды сұрайды. </string>
     <!-- Displayed as a text-only action button at the bottom start of the screen -->
     <string name="GrantPermissionsFragment__not_now">Кейін</string>
     <!-- Displayed as an action button at the bottom end of the screen -->
@@ -44,7 +44,6 @@
     <string name="RegistrationActivity_select_a_country">Елді таңдаңыз</string>
     <string name="RegistrationActivity_phone_number_description">Телефон нөмірі</string>
     <!-- Label the phone number field takes on when what has been typed reads as an account ID rather than a number -->
-    <string name="RegistrationActivity_account_id">Аккуант идентификаторы</string>
     <!-- Error shown beneath the phone number field when the entered number is not valid -->
     <string name="RegistrationActivity_not_a_valid_phone_number">Телефон нөмірі жарамсыз</string>
     <!-- Dialog title shown when the entered phone number is rejected as invalid -->
@@ -53,9 +52,7 @@
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">Сіз енгізген нөмір жарамды емес сияқты. Ел кодын және телефон нөмірін тексеріп, қайталап көріңіз.</string>
     <string name="RegistrationActivity_next">Келесі</string>
     <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
-    <string name="RegistrationActivity_register_without_number">Нөмірсіз тіркелу</string>
     <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
-    <string name="RegistrationActivity_use_account_id">Аккаунт идентификаторын пайдалану</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">Төмендегі телефон нөмірі дұрыс па?</string>
     <!-- Dialog body to confirm phone number -->
@@ -137,7 +134,7 @@
     <!-- Clickable substring linking to contacting support within VerificationCodeScreen__support_bottom_sheet_body_call_to_action -->
     <string name="VerificationCodeScreen__support_bottom_sheet_cta_contact_support_substring">Байланыстағы тұлғаны қолдау</string>
     <!-- Email subject used when contacting support from the verification code screen -->
-    <string name="VerificationCodeScreen__contact_support_email_subject">Molly қолданбасында тіркелу - Android жүйесіне арналған тексеру коды</string>
+    <string name="VerificationCodeScreen__contact_support_email_subject">Mello қолданбасында тіркелу - Android жүйесіне арналған тексеру коды</string>
     <!-- Text placed in the body of the support email composed from the verification code screen. Used to route the request, so it is not translated. -->
   <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Signal Registration - Verification Code for Android</string> -->
     <!-- URL opened for troubleshooting steps from the verification code screen -->
@@ -151,7 +148,7 @@
     <!-- Row title for restore/transfer without using a previous device -->
     <string name="WelcomeFragment_restore_action_i_dont_have_my_old_phone">Ескі телефоным жоқ</string>
     <!-- Row subtitle for restore/transfer without using a previous device -->
-    <string name="WelcomeFragment_restore_action_reinstalling">Molly қолданбасын бір құрылғыға қайта орнатып жатырсыз</string>
+    <string name="WelcomeFragment_restore_action_reinstalling">Mello қолданбасын бір құрылғыға қайта орнатып жатырсыз</string>
 
     <!-- ArchiveRestoreSelectionScreen -->
     <!-- Title text for the archive restore selection screen -->
@@ -286,7 +283,6 @@
     <!-- Button to link an existing Signal account to this device -->
     <string name="WelcomeScreen__link_your_account">Аккаунтты байланыстыру</string>
     <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">Signal-ға әлі тіркелмедіңіз бе?</string>
     <!-- Button to create a new Signal account -->
     <string name="WelcomeScreen__create_account">Аккаунт жасау</string>
 
@@ -320,9 +316,9 @@
     <!-- Title for the invalid backup version dialog -->
     <string name="RemoteRestoreScreen__couldnt_restore_this_backup">Бұл сақтық көшірме қалпына келтірілмеді</string>
     <!-- Body for the invalid backup version dialog -->
-    <string name="RemoteRestoreScreen__update_latest">Molly-дың бұл нұсқасы сақтық көшірмеңізді қалпына келтіре алмайды. Оның ең соңғы нұсқасын орнатып, әрекетті қайталап көріңіз.</string>
+    <string name="RemoteRestoreScreen__update_latest">Mello-дың бұл нұсқасы сақтық көшірмеңізді қалпына келтіре алмайды. Оның ең соңғы нұсқасын орнатып, әрекетті қайталап көріңіз.</string>
     <!-- Button to update Signal -->
-    <string name="RemoteRestoreScreen__update_signal">Molly-ды жаңарту</string>
+    <string name="RemoteRestoreScreen__update_signal">Mello-ды жаңарту</string>
     <!-- Button to dismiss update dialog -->
     <string name="RemoteRestoreScreen__not_now">Кейін</string>
     <!-- Title for unrecoverable backup failure dialog -->
@@ -332,7 +328,7 @@
     <!-- Button to contact support -->
     <string name="RemoteRestoreScreen__contact_support">Қолдау қызметіне хабарласу</string>
     <!-- Subject line of the support email composed when the user contacts support about an unrecoverable backup. -->
-    <string name="RemoteRestoreScreen__contact_support_email_subject">Molly Android сақтық көшірмесін қалпына келтіруде ақаудың қайталануы</string>
+    <string name="RemoteRestoreScreen__contact_support_email_subject">Mello Android сақтық көшірмесін қалпына келтіруде ақаудың қайталануы</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about an unrecoverable backup. Used to route the request, so it is not translated. -->
   <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android SignalBackups Import Permanent Failure</string> -->
     <!-- Shown while downloading the backup from the server -->
@@ -354,7 +350,7 @@
     <string name="AccountLockedScreen__your_account">Құпия ақпаратыңызды және қауіпсіздігіңізді сақтау үшін аккаунтыңыз құлыпталды. Аккаунтыңызды %1$d күн пайдаланбағаннан кейін, PIN-кодты енгізбей-ақ, телефон нөміріңізді қайта тіркей аласыз. Барлық контент жойылады.</string>
 
     <!-- Step 1 to quick restore -->
-    <string name="QuickRestoreQRScreen__step_1">Molly қолданбасын ескі құрылғыңызда ашыңыз.</string>
+    <string name="QuickRestoreQRScreen__step_1">Mello қолданбасын ескі құрылғыңызда ашыңыз.</string>
     <!-- Step 2 to quick restore -->
     <string name="QuickRestoreQRScreen__step_2">Камера белгішесін түртіңіз </string>
     <!-- Step 3 to quick restore -->
@@ -428,7 +424,7 @@
     <!-- PIN entry screen title when restoring an account. -->
     <string name="PinEntryScreen__enter_your_pin">PIN кодыңызды енгізу</string>
     <!-- Describes the PIN that needs to be entered. -->
-    <string name="PinEntryScreen__enter_the_pin_you_created">Molly-ды алғаш орнатқан кезде ойлап тапқан PIN кодыңызды енгізіңіз</string>
+    <string name="PinEntryScreen__enter_the_pin_you_created">Mello-ды алғаш орнатқан кезде ойлап тапқан PIN кодыңызды енгізіңіз</string>
     <!-- Error shown when the user enters the code used to verify their phone number instead of their PIN, and it was not their actual PIN. -->
     <string name="PinEntryScreen__reentered_verification_code">Телефон нөміріңізді растау үшін бұған дейін енгізіліп қойған кодты енгіздіңіз. Аккаунтыңыз үшін бұған дейін таңдаған бірегей Signal PIN кодыңызды енгізіңіз.</string>
     <!-- Error shown when an incorrect PIN is entered. %1$d is the number of attempts remaining. -->
@@ -457,14 +453,14 @@
     <!-- Labels the button in the no-data-to-restore dialog that lets the user contact support. -->
     <string name="PinEntryScreen__contact_support">Қолдау қызметіне хабарласу</string>
     <!-- Subject line of the support email composed when the user contacts support about PIN entry. -->
-    <string name="PinEntryScreen__contact_support_email_subject">Molly қолданбасында тіркелу - Android жүйесіне арналған PIN кодына қатысты көмек керек</string>
+    <string name="PinEntryScreen__contact_support_email_subject">Mello қолданбасында тіркелу - Android жүйесіне арналған PIN кодына қатысты көмек керек</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about PIN entry. Used to route the request, so it is not translated. -->
   <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Need Help with PIN for Android</string> -->
 
     <!-- Title for the screen asking the user to grant the notification permission -->
     <string name="AllowNotificationsScreen__allow_notifications">Хабарландыруларға рұқсат ету</string>
     <!-- Description for the screen asking the user to grant the notification permission -->
-    <string name="AllowNotificationsScreen__signal_would_like_to_request_the_notification_permission">Molly қолданбасы хабарландыру рұқсатын сұрайды. Бұл жаңа хабарлар келгенде құрылғыңызға ескертулерді көрсетуге мүмкіндік береді.</string>
+    <string name="AllowNotificationsScreen__signal_would_like_to_request_the_notification_permission">Mello қолданбасы хабарландыру рұқсатын сұрайды. Бұл жаңа хабарлар келгенде құрылғыңызға ескертулерді көрсетуге мүмкіндік береді.</string>
     <!-- Button label that dismisses the notification permission request without granting it -->
     <string name="AllowNotificationsScreen__not_now">Кейін</string>
     <!-- Button label that proceeds with the notification permission request -->
@@ -500,9 +496,9 @@
     <!-- Title for the screen that shows a QR code the user scans with their existing primary device to link this device as a secondary -->
     <string name="LinkAccountScreen__scan_this_code_to_link_your_account">Аккаунтыңызды байланыстыру үшін осы кодты сканерлеңіз</string>
     <!-- Step in the link-account instructions: open Signal on the user\'s existing phone -->
-    <string name="LinkAccountScreen__open_signal_on_your_phone">Телефоныңызда Molly қолданбасын ашыңыз</string>
+    <string name="LinkAccountScreen__open_signal_on_your_phone">Телефоныңызда Mello қолданбасын ашыңыз</string>
     <!-- Step in the link-account instructions: tap profile picture to open Signal Settings -->
-    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_signal_settings">Molly параметрлерін ашу үшін профиль суретін түртіңіз</string>
+    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_signal_settings">Mello параметрлерін ашу үшін профиль суретін түртіңіз</string>
     <!-- Step in the link-account instructions: navigate to the Linked devices section and tap Link new device. The quoted strings should match the button/menu labels in the primary device\'s settings. -->
     <string name="LinkAccountScreen__tap_linked_devices_and_link_new_device">\"Байланыстырылған құрылғылар\" және \"Жаңа құрылғыны байланыстыру\" түймесін түртіңіз</string>
     <!-- Button label opening help content for users who can\'t complete the link-account steps -->
@@ -514,7 +510,7 @@
     <!-- Error label shown in place of the QR code if it could not be generated -->
     <string name="LinkAccountScreen__failed_to_generate_code">Код жасалмады</string>
     <!-- Footer prompt asking the user if they have another device with Signal. Precedes a separate "Create account" link. -->
-    <string name="LinkAccountScreen__dont_have_signal_on_another_device">Екінші құрылғыда Molly қолданбасы орнатылмаған ба?</string>
+    <string name="LinkAccountScreen__dont_have_signal_on_another_device">Екінші құрылғыда Mello қолданбасы орнатылмаған ба?</string>
     <!-- Inline link in the link-account screen footer that takes the user to the new-account creation flow instead of linking -->
     <string name="LinkAccountScreen__create_account">Аккаунт жасау</string>
     <!-- Button to retry generating the QR code after it failed to load -->
@@ -536,7 +532,7 @@
 
     <!-- Device transfer: Instructions screen -->
     <string name="DeviceTransferInstructions__transfer_your_account">Аккаунтыңызды тасымалдаңыз</string>
-    <string name="DeviceTransferInstructions__to_transfer_open_signal_on_your_old_android_device">Аккаунтыңызды тасымалдау үшін ескі Android құрылғыңыздағы Molly қолданбасын ашып, \"Аккаунтты тасымалдау\" түймесін таңдаңыз.</string>
+    <string name="DeviceTransferInstructions__to_transfer_open_signal_on_your_old_android_device">Аккаунтыңызды тасымалдау үшін ескі Android құрылғыңыздағы Mello қолданбасын ашып, \"Аккаунтты тасымалдау\" түймесін таңдаңыз.</string>
     <string name="DeviceTransferInstructions__continue">Жалғастыру</string>
 
     <!-- Device transfer: Setup screen -->
@@ -547,11 +543,11 @@
     <string name="DeviceTransferSetup__numbers_match">Иә, сандар сәйкес келеді</string>
     <string name="DeviceTransferSetup__numbers_do_not_match">Сандар сәйкес келмейді</string>
     <string name="DeviceTransferSetup__waiting_for_other_to_verify">Ескі құрылғыңыздың растағанын күтіп отырмыз…</string>
-    <string name="DeviceTransferSetup__location_permission_required">Ескі құрылғыңызды анықтап, оған қосылу үшін Molly қолданбасына геолокация рұқсаты керек.</string>
+    <string name="DeviceTransferSetup__location_permission_required">Ескі құрылғыңызды анықтап, оған қосылу үшін Mello қолданбасына геолокация рұқсаты керек.</string>
     <string name="DeviceTransferSetup__grant_location_permission">Рұқсат беру</string>
-    <string name="DeviceTransferSetup__location_services_required">Ескі құрылғыңызды анықтап, оған қосылу үшін Molly қолданбасы геолокация қызметтерін пайдалануы керек.</string>
+    <string name="DeviceTransferSetup__location_services_required">Ескі құрылғыңызды анықтап, оған қосылу үшін Mello қолданбасы геолокация қызметтерін пайдалануы керек.</string>
     <string name="DeviceTransferSetup__turn_on_location_services">Локация қызметтерін қосу</string>
-    <string name="DeviceTransferSetup__wifi_required">Ескі құрылғыңызды анықтап, оған қосылу үшін Molly қолданбасына Wi-Fi қосылып тұруы керек.</string>
+    <string name="DeviceTransferSetup__wifi_required">Ескі құрылғыңызды анықтап, оған қосылу үшін Mello қолданбасына Wi-Fi қосылып тұруы керек.</string>
     <string name="DeviceTransferSetup__turn_on_wifi">Wi-Fi қосу</string>
     <string name="DeviceTransferSetup__wifi_direct_unavailable">Кешіріңіз, құрылғыңызда Wi-Fi Direct істемейтін сияқты.</string>
     <string name="DeviceTransferSetup__restore_a_backup">Сақтық көшірмені қалпына келтіру</string>
@@ -568,7 +564,7 @@
     <string name="DeviceTransferProgress__transferring_data">Деректер тасымалдануда</string>
     <string name="DeviceTransferProgress__d_messages_so_far">%1$d хат қалды</string>
     <string name="DeviceTransferProgress__unable_to_transfer">Тасымалдау мүмкін емес</string>
-    <string name="DeviceTransferProgress__cannot_transfer_from_newer_signal">Molly-дың жаңа нұсқаларынан тасымалдау мүмкін емес.</string>
+    <string name="DeviceTransferProgress__cannot_transfer_from_newer_signal">Mello-дың жаңа нұсқаларынан тасымалдау мүмкін емес.</string>
     <string name="DeviceTransferProgress__failure_foreign_key">Дерекқордағы шектеулерге байланысты кейбір деректер тасымалданбайды.</string>
     <string name="DeviceTransferProgress__transfer_failed">Тасымалданбады. Қайталап көріңіз.</string>
     <string name="DeviceTransferProgress__try_again">Қайталап көру</string>

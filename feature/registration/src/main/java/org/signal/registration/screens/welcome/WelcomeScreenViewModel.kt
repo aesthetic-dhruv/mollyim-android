@@ -81,7 +81,6 @@ class WelcomeScreenViewModel(
       }
       WelcomeScreenEvents.ViewTermsAndPrivacy -> _actions.trySend(WelcomeScreenActions.ViewTermsAndPrivacy)
       WelcomeScreenEvents.ViewProxySettings -> _actions.trySend(WelcomeScreenActions.ViewProxySettings)
-      WelcomeScreenEvents.EmailLogin -> _actions.trySend(WelcomeScreenActions.OpenEmailLogin)
     }
   }
 

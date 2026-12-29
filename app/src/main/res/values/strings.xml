@@ -9,7 +9,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- <string name="app_name" translatable="false">Signal</string> -->
 
-    <string name="donate_url" translatable="false">https://opencollective.com/mollyim</string>
+    <string name="donate_url" translatable="false">https://aesthetic-dhruv.github.io/mello/</string>
     <string name="backup_support_url" translatable="false">https://support.signal.org/hc/articles/360007059752</string>
     <string name="remote_backup_support_url" translatable="false">https://support.signal.org/hc/articles/9708267671322</string>
     <string name="transfer_support_url" translatable="false">https://support.signal.org/hc/articles/360007059752</string>
@@ -2413,7 +2413,7 @@
 
     <!-- AboutSheet -->
     <!-- Displayed in a sheet row and allows user to open signal connection explanation on tap -->
-    <string name="AboutSheet__signal_connection">Signal connection</string>
+    <string name="AboutSheet__signal_connection">Mello connection</string>
     <!-- Displayed in a sheet row describing that the user has marked this contact as \'verified\' from within the app -->
     <string name="AboutSheet__verified">Verified</string>
     <!-- Displayed in a sheet row that tells users that profile names are not verified -->
@@ -2783,7 +2783,7 @@
     <string name="SubmitDebugLogActivity_slow_log_message" translatable="false">Generating the debug log header took %1$d seconds. We should figure out what\'s slowing things down.</string>
 
     <!-- SupportEmailUtil -->
-    <string mollyify="true" name="SupportEmailUtil_support_email" translatable="false">support@molly.im</string>
+    <string mollyify="true" name="SupportEmailUtil_support_email" translatable="false">support@Mello.im</string>
     <string name="SupportEmailUtil_filter">Filter:</string>
     <string name="SupportEmailUtil_device_info">Device info:</string>
     <string name="SupportEmailUtil_android_version">Android version:</string>

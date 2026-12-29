@@ -16,13 +16,17 @@
     <!-- MOLLY: Theme.Signal.DayNight.NoActionBar now in light_themes.xml -->
 
     <style name="Theme.Molly.Starting.Light" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/core_ultramarine_icon</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowBackground">@drawable/mello_splash_background</item>
+        <item name="windowSplashScreenBackground">@color/mello_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mello_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Signal.DayNight</item>
     </style>
 
     <style name="Theme.Molly.Starting.Dark" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/core_ultramarine_icon_dark</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowBackground">@drawable/mello_splash_background</item>
+        <item name="windowSplashScreenBackground">@color/mello_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mello_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Signal.DayNight</item>
     </style>
 
     <!-- The media viewer paints its own backdrop, and fades it to reveal the chat beneath during drag-to-dismiss. -->

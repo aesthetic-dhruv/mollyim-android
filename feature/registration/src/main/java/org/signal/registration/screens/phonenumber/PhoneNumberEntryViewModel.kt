@@ -37,7 +37,6 @@ import org.signal.registration.RegistrationRoute
 import org.signal.registration.screens.countrycode.Country
 import org.signal.registration.screens.countrycode.CountryUtils
 import org.signal.registration.screens.localbackuprestore.LocalBackupRestoreResult
-import org.signal.registration.screens.shared.AccountIdFormat
 import org.signal.registration.screens.util.navigateTo
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -59,8 +58,7 @@ class PhoneNumberEntryViewModel(
 
   private val _state = MutableStateFlow(
     PhoneNumberEntryState(
-      isLinkAndSyncAvailable = repository.isLinkAndSyncAvailable,
-      isPhoneNumberlessRegistrationAvailable = repository.isPhoneNumberlessRegistrationAvailable
+      isLinkAndSyncAvailable = repository.isLinkAndSyncAvailable
     )
   )
   val state: StateFlow<PhoneNumberEntryState> = _state.asStateFlow()
@@ -121,13 +119,8 @@ class PhoneNumberEntryViewModel(
         stateEmitter(applyPhoneNumberChanged(state, event.oldValue, event.newValue))
       }
       is PhoneNumberEntryScreenEvents.NextClicked -> {
-        val accountId = state.enteredAccountId
-        if (accountId != null) {
-          parentEventEmitter.navigateTo(RegistrationRoute.SignalLoginCredentialEntry(accountId))
-        } else {
-          val normalized = state.withNormalizedNationalNumber()
-          stateEmitter(normalized.copy(dialogs = normalized.dialogs.copy(confirmNumber = true)))
-        }
+        val normalized = state.withNormalizedNationalNumber()
+        stateEmitter(normalized.copy(dialogs = normalized.dialogs.copy(confirmNumber = true)))
       }
       is PhoneNumberEntryScreenEvents.PhoneNumberCancelled -> {
         stateEmitter(state.copy(dialogs = state.dialogs.copy(confirmNumber = false)))
@@ -149,13 +142,6 @@ class PhoneNumberEntryViewModel(
       }
       is PhoneNumberEntryScreenEvents.LinkDevice -> {
         parentEventEmitter.navigateTo(RegistrationRoute.LinkAccount())
-      }
-      is PhoneNumberEntryScreenEvents.RegisterWithoutNumber -> {
-        if (state.sawArchiveRestoreSelectionScreen) {
-          parentEventEmitter.navigateTo(RegistrationRoute.SignalLoginCredentialEntry())
-        } else {
-          parentEventEmitter.navigateTo(RegistrationRoute.SignalLoginPayment)
-        }
       }
       is PhoneNumberEntryScreenEvents.CaptchaCompleted -> {
         stateEmitter(applyCaptchaCompleted(state, event.token, parentEventEmitter))
@@ -230,8 +216,7 @@ class PhoneNumberEntryViewModel(
       smsVerificationCodeRequest = parentState.lastSmsVerificationCodeRequest,
       preExistingRegistrationData = parentState.preExistingRegistrationData,
       restoredSvrCredentials = state.restoredSvrCredentials.takeUnless { parentState.doNotAttemptRecoveryPassword } ?: emptyList(),
-      pendingRestoreOption = parentState.pendingRestoreOption,
-      sawArchiveRestoreSelectionScreen = parentState.sawArchiveRestoreSelectionScreen
+      pendingRestoreOption = parentState.pendingRestoreOption
     )
   }
 
@@ -253,8 +238,7 @@ class PhoneNumberEntryViewModel(
 
   @VisibleForTesting
   fun applyFullPhoneNumberEntered(state: PhoneNumberEntryState, e164: String): PhoneNumberEntryState {
-    val numberState = state.withoutAccountId()
-    return redistributeFullPhoneNumber(numberState, e164) ?: numberState
+    return redistributeFullPhoneNumber(state, e164) ?: state
   }
 
   private fun applyCountryCodeChanged(state: PhoneNumberEntryState, countryCode: String): PhoneNumberEntryState {
@@ -279,37 +263,22 @@ class PhoneNumberEntryViewModel(
   }
 
   private fun applyPhoneNumberChanged(state: PhoneNumberEntryState, oldValue: String, newValue: String): PhoneNumberEntryState {
-    if (state.isPhoneNumberlessRegistrationAvailable) {
-      AccountIdFormat.asAccountIdOrNull(newValue)?.let { accountId ->
-        return state.copy(
-          accountId = accountId,
-          accountIdError = AccountIdFormat.validate(accountId),
-          nationalNumber = "",
-          formattedNumber = accountId,
-          isNumberPossible = false,
-          isNumberInvalid = false
-        )
-      }
-    }
-
     // Extract only digits from the input
     val digitsOnly = newValue.filter { it.isDigit() }
-    if (state.enteredAccountId == null && digitsOnly == state.nationalNumber) return state
-
-    val numberState = state.withoutAccountId()
+    if (digitsOnly == state.nationalNumber) return state
 
     // Only attempt to split out a country code / trunk prefix on a bulk entry (paste or autofill)
     if (insertedCharCount(oldValue, newValue) > 1) {
       if (newValue.trimStart().startsWith("+")) {
-        redistributeFullPhoneNumber(numberState, "+$digitsOnly")?.let { return it }
+        redistributeFullPhoneNumber(state, "+$digitsOnly")?.let { return it }
       } else {
-        reinterpretNationalNumber(numberState, digitsOnly)?.let { return it }
+        reinterpretNationalNumber(state, digitsOnly)?.let { return it }
       }
     }
 
     val formattedNumber = formatNumber(digitsOnly)
 
-    return numberState.copy(
+    return state.copy(
       nationalNumber = digitsOnly,
       formattedNumber = formattedNumber
     ).withNumberValidity()
@@ -992,10 +961,6 @@ class PhoneNumberEntryViewModel(
       nationalNumber = significantNumber,
       formattedNumber = formatNumber(significantNumber)
     ).withNumberValidity()
-  }
-
-  private fun PhoneNumberEntryState.withoutAccountId(): PhoneNumberEntryState {
-    return copy(accountId = null, accountIdError = null)
   }
 
   /**

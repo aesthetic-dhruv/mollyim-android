@@ -45,7 +45,6 @@
     <string name="RegistrationActivity_select_a_country">یک کشور را انتخاب کنید</string>
     <string name="RegistrationActivity_phone_number_description">شماره تلفن</string>
     <!-- Label the phone number field takes on when what has been typed reads as an account ID rather than a number -->
-    <string name="RegistrationActivity_account_id">شناسه حساب</string>
     <!-- Error shown beneath the phone number field when the entered number is not valid -->
     <string name="RegistrationActivity_not_a_valid_phone_number">شماره تلفن معتبر نیست</string>
     <!-- Dialog title shown when the entered phone number is rejected as invalid -->
@@ -54,9 +53,7 @@
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">ظاهراً شماره‌ای که وارد کرده‌اید معتبر نیست. لطفاً کد کشور و شماره تلفن را بررسی و دوباره امتحان کنید.</string>
     <string name="RegistrationActivity_next">بعدی</string>
     <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
-    <string name="RegistrationActivity_register_without_number">ثبت‌نام بدون شماره تلفن</string>
     <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
-    <string name="RegistrationActivity_use_account_id">استفاده از شناسه حساب</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">آیا شماره تلفن زیر درست است؟</string>
     <!-- Dialog body to confirm phone number -->
@@ -287,7 +284,6 @@
     <!-- Button to link an existing Signal account to this device -->
     <string name="WelcomeScreen__link_your_account">حسابتان را متصل کنید</string>
     <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">هنوز در سیگنال نیستید؟</string>
     <!-- Button to create a new Signal account -->
     <string name="WelcomeScreen__create_account">ایجاد حساب</string>
 

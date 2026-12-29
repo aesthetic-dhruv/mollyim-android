@@ -67,7 +67,6 @@ import org.signal.network.api.RegistrationApiV2.SvrCredentials
 import org.signal.passwordmanager.PasskeyAssertionResult
 import org.signal.passwordmanager.SignalCredentialManager
 import org.signal.passwordmanager.SignalPasskeyManager
-import org.signal.registration.baatcheet.EmailOtpLoginActivity
 import org.signal.registration.screens.accountlocked.AccountLockedScreen
 import org.signal.registration.screens.accountlocked.AccountLockedScreenEvents
 import org.signal.registration.screens.accountlocked.AccountLockedState
@@ -536,7 +535,6 @@ private fun EntryProviderScope<NavKey>.navigationEntries(
       when (action) {
         WelcomeScreenActions.ViewTermsAndPrivacy -> openUrl(context, termsAndPrivacyUrl)
         WelcomeScreenActions.ViewProxySettings -> RegistrationDependencies.get().proxyConfigCallback?.invoke(context)
-        WelcomeScreenActions.OpenEmailLogin -> context.startActivity(Intent(context, EmailOtpLoginActivity::class.java))
       }
     }
 
