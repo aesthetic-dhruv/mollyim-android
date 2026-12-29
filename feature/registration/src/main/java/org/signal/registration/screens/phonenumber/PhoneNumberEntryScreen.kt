@@ -66,10 +66,8 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -91,11 +89,7 @@ import org.signal.registration.screens.OnePaneRegistrationScaffold
 import org.signal.registration.screens.RegistrationScaffold
 import org.signal.registration.screens.TwoPaneRegistrationScaffold
 import org.signal.registration.screens.attachDebugLogHelper
-import org.signal.registration.screens.shared.AccountIdErrorText
-import org.signal.registration.screens.shared.AccountIdFormat
-import org.signal.registration.screens.shared.AccountIdVisualTransformation
 import org.signal.registration.screens.shared.ContactSupportDialog
-import org.signal.registration.screens.shared.accountIdTextStyle
 import org.signal.registration.test.TestTags
 import kotlin.math.max
 import org.signal.core.ui.R as CoreR
@@ -287,7 +281,7 @@ private fun OnePaneLayout(
           state = state,
           onEvent = onEvent,
           modifier = Modifier.fillMaxWidth()
-        ); MelloLoginExtras()
+        )
       }
     },
     footer = {
@@ -337,7 +331,7 @@ private fun TwoPaneLayout(
           state = state,
           onEvent = onEvent,
           modifier = Modifier.fillMaxWidth()
-        ); MelloLoginExtras()
+        )
       }
     },
     footer = {
@@ -384,7 +378,7 @@ fun TopAppBar(
         offsetY = 0.dp
       ) {
         DropdownMenus.Item(
-          text = { Text(text = "Skip email") }, onClick = { context.startActivity(android.content.Intent(context, org.signal.registration.baatcheet.EmailOtpLoginActivity::class.java).putExtra("mello_login_mode", "skip_email")); menuController.hide() } ); DropdownMenus.Item(text = { Text(text = "Skip number") }, onClick = { context.startActivity(android.content.Intent(context, org.signal.registration.baatcheet.EmailOtpLoginActivity::class.java).putExtra("mello_login_mode", "skip_number")); menuController.hide() } ); DropdownMenus.Item(text = { Text(text = stringResource(R.string.RegistrationActivity_use_proxy)) },
+          text = { Text(text = stringResource(R.string.RegistrationActivity_use_proxy)) },
           onClick = {
             RegistrationDependencies.get().proxyConfigCallback?.invoke(context)
             menuController.hide()
@@ -428,69 +422,33 @@ private fun NextButton(
   state: PhoneNumberEntryState,
   onEvent: (PhoneNumberEntryScreenEvents) -> Unit
 ) {
-  // MOLLY: show the numberless login, but not the registration one
-  val showNumberlessAccountButton = state.isPhoneNumberlessRegistrationAvailable && state.sawArchiveRestoreSelectionScreen
-  val arrangement = if (showNumberlessAccountButton) {
-    Arrangement.SpaceBetween
-  } else {
-    Arrangement.End
-  }
-
-  Row(
+  Buttons.LargeTonal(
+    onClick = { onEvent(PhoneNumberEntryScreenEvents.NextClicked) },
+    enabled = state.isNextEnabled,
     modifier = Modifier
       .fillMaxWidth()
-      .padding(params.footerPadding),
-    horizontalArrangement = arrangement,
-    verticalAlignment = Alignment.CenterVertically
+      .padding(params.footerPadding)
+      .testTag(TestTags.PHONE_NUMBER_NEXT_BUTTON)
   ) {
-    if (showNumberlessAccountButton) {
-      TextButton(
-        onClick = { onEvent(PhoneNumberEntryScreenEvents.RegisterWithoutNumber) },
-        enabled = !state.showSpinner,
-        modifier = Modifier
-          .weight(1f, fill = false)
-          .testTag(TestTags.PHONE_NUMBER_REGISTER_WITHOUT_NUMBER_BUTTON)
-      ) {
-        Text(
-          stringResource(
-            if (state.sawArchiveRestoreSelectionScreen) {
-              R.string.RegistrationActivity_use_account_id
-            } else {
-              R.string.RegistrationActivity_register_without_number
-            }
-          )
-        )
-      }
-
-      Spacer(modifier = Modifier.width(8.dp))
-    }
-
-    Buttons.LargeTonal(
-      onClick = { onEvent(PhoneNumberEntryScreenEvents.NextClicked) },
-      enabled = state.isNextEnabled,
-      modifier = Modifier.testTag(TestTags.PHONE_NUMBER_NEXT_BUTTON)
-    ) {
-      if (state.showSpinner) {
-        CircularProgressIndicator(
-          modifier = Modifier.size(24.dp),
-          strokeWidth = 3.dp,
-          color = MaterialTheme.colorScheme.primary
-        )
-      } else {
-        Text(stringResource(R.string.RegistrationActivity_next))
-      }
+    if (state.showSpinner) {
+      CircularProgressIndicator(
+        modifier = Modifier.size(24.dp),
+        strokeWidth = 3.dp,
+        color = MaterialTheme.colorScheme.primary
+      )
+    } else {
+      Text(stringResource(R.string.RegistrationActivity_next))
     }
   }
 }
 
 /**
  * The compact control to the left of the phone number field. It shows the selected calling code and opens the country
- * picker; in account ID mode there is no country to pick, so it shows a key and does nothing when tapped.
+ * picker.
  */
 @Composable
 private fun CountryCodeButton(
   countryCode: String,
-  isAccountId: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
@@ -505,7 +463,7 @@ private fun CountryCodeButton(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
       )
-      .clickable(enabled = !isAccountId, onClick = onClick)
+      .clickable(onClick = onClick)
   ) {
     Row(
       modifier = Modifier
@@ -513,27 +471,18 @@ private fun CountryCodeButton(
         .padding(start = 14.dp, end = 2.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
-      if (isAccountId) {
-        Icon(
-          imageVector = SignalIcons.Key.imageVector,
-          contentDescription = stringResource(R.string.RegistrationActivity_account_id),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(24.dp)
-        )
-      } else {
-        Text(
-          text = "+$countryCode",
-          style = MaterialTheme.typography.bodyLarge,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1
-        )
-      }
+      Text(
+        text = "+$countryCode",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1
+      )
 
       Spacer(modifier = Modifier.width(4.dp))
 
       Icon(
         imageVector = SignalIcons.ArrowDropDown.imageVector,
-        contentDescription = if (isAccountId) null else stringResource(R.string.RegistrationActivity_select_a_country),
+        contentDescription = stringResource(R.string.RegistrationActivity_select_a_country),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(24.dp)
       )
@@ -554,13 +503,7 @@ private fun PhoneNumberInputFields(
   val focusRequester = remember { FocusRequester() }
   val interactionSource = remember { MutableInteractionSource() }
   val hasValidCountry = state.countryName.isNotEmpty()
-  val isAccountId = state.enteredAccountId != null
-  val label = if (isAccountId) R.string.RegistrationActivity_account_id else R.string.RegistrationActivity_phone_number_description
-  val accountIdError = state.accountIdError.takeIf { isAccountId }
   val supportingText: (@Composable () -> Unit)? = when {
-    accountIdError != null -> {
-      { AccountIdErrorText(accountIdError) }
-    }
     state.isNumberInvalid -> {
       { Text(stringResource(R.string.RegistrationActivity_not_a_valid_phone_number)) }
     }
@@ -569,14 +512,6 @@ private fun PhoneNumberInputFields(
 
   LaunchedEffect(state.formattedNumber) {
     if (phoneNumberTextFieldValue.text == state.formattedNumber) {
-      return@LaunchedEffect
-    }
-
-    if (isAccountId) {
-      phoneNumberTextFieldValue = TextFieldValue(
-        text = state.formattedNumber,
-        selection = TextRange(state.formattedNumber.length)
-      )
       return@LaunchedEffect
     }
 
@@ -611,7 +546,6 @@ private fun PhoneNumberInputFields(
   CountryCodeAndNumberLayout(modifier = modifier) {
     CountryCodeButton(
       countryCode = state.countryCode,
-      isAccountId = isAccountId,
       onClick = { onEvent(PhoneNumberEntryScreenEvents.CountryPicker) },
       modifier = Modifier.testTag(TestTags.PHONE_NUMBER_COUNTRY_CODE_FIELD)
     )
@@ -619,32 +553,20 @@ private fun PhoneNumberInputFields(
     TextField(
       value = phoneNumberTextFieldValue,
       onValueChange = { newValue ->
-        // An account ID that is already complete leaves the state untouched, so there is no re-sync to lean on: the
-        // field has to turn away the extra characters itself.
-        val accepted = if (isAccountId) newValue.copy(text = AccountIdFormat.normalizeAndTruncate(newValue.text)) else newValue
-        onEvent(PhoneNumberEntryScreenEvents.NationalNumberChanged(oldValue = phoneNumberTextFieldValue.text, newValue = accepted.text))
-        phoneNumberTextFieldValue = accepted
+        onEvent(PhoneNumberEntryScreenEvents.NationalNumberChanged(oldValue = phoneNumberTextFieldValue.text, newValue = newValue.text))
+        phoneNumberTextFieldValue = newValue
       },
       modifier = Modifier
         .focusRequester(focusRequester)
         .testTag(TestTags.PHONE_NUMBER_PHONE_FIELD),
-      label = { TextFields.Label(stringResource(label), phoneNumberTextFieldValue.text.isNotEmpty(), interactionSource) },
+      label = { TextFields.Label(stringResource(R.string.RegistrationActivity_phone_number_description), phoneNumberTextFieldValue.text.isNotEmpty(), interactionSource) },
       interactionSource = interactionSource,
-      isError = state.isNumberInvalid || state.accountIdError != null,
+      isError = state.isNumberInvalid,
       supportingText = supportingText,
-      keyboardOptions = if (isAccountId) {
-        KeyboardOptions(
-          keyboardType = KeyboardType.Ascii,
-          capitalization = KeyboardCapitalization.None,
-          autoCorrectEnabled = false,
-          imeAction = ImeAction.Done
-        )
-      } else {
-        KeyboardOptions(
-          keyboardType = KeyboardType.Phone,
-          imeAction = ImeAction.Done
-        )
-      },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Phone,
+        imeAction = ImeAction.Done
+      ),
       keyboardActions = KeyboardActions(
         onDone = {
           if (state.isNextEnabled) {
@@ -653,12 +575,7 @@ private fun PhoneNumberInputFields(
         }
       ),
       singleLine = true,
-      visualTransformation = if (isAccountId) AccountIdVisualTransformation else VisualTransformation.None,
-      textStyle = if (isAccountId) {
-        accountIdTextStyle().copy(color = MaterialTheme.colorScheme.onSurface)
-      } else {
-        MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
-      },
+      textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
       colors = TextFieldDefaults.colors(
         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
         focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -709,46 +626,6 @@ private fun PhoneNumberScreenPreview() {
   Previews.Preview {
     PhoneNumberScreen(
       state = PhoneNumberEntryState(),
-      onEvent = {}
-    )
-  }
-}
-
-@AllDevicePreviews
-@Composable
-private fun PhoneNumberScreenRegisterWithoutNumberPreview() {
-  Previews.Preview {
-    PhoneNumberScreen(
-      state = PhoneNumberEntryState(isPhoneNumberlessRegistrationAvailable = true),
-      onEvent = {}
-    )
-  }
-}
-
-@AllDevicePreviews
-@Composable
-private fun PhoneNumberScreenUseAccountIdPreview() {
-  Previews.Preview {
-    PhoneNumberScreen(
-      state = PhoneNumberEntryState(
-        isPhoneNumberlessRegistrationAvailable = true,
-        sawArchiveRestoreSelectionScreen = true
-      ),
-      onEvent = {}
-    )
-  }
-}
-
-@AllDevicePreviews
-@Composable
-private fun PhoneNumberScreenAccountIdPreview() {
-  Previews.Preview {
-    PhoneNumberScreen(
-      state = PhoneNumberEntryState(
-        accountId = "a6b284822e3283d07f2391360a4c2b91",
-        formattedNumber = "a6b284822e3283d07f2391360a4c2b91",
-        isPhoneNumberlessRegistrationAvailable = true
-      ),
       onEvent = {}
     )
   }

@@ -14,7 +14,6 @@ object TestTags {
   const val WELCOME_SCREEN = "welcome_screen"
   const val WELCOME_HEADLINE = "welcome_headline"
   const val WELCOME_GET_STARTED_BUTTON = "welcome_get_started_button"
-  const val WELCOME_EMAIL_LOGIN_BUTTON = "welcome_email_login_button"
   const val WELCOME_LINK_DEVICE_BUTTON = "welcome_link_device_button"
   const val WELCOME_RESTORE_OR_TRANSFER_BUTTON = "welcome_restore_or_transfer_button"
   const val WELCOME_RESTORE_HAS_OLD_PHONE_BUTTON = "welcome_restore_has_old_phone_button"
@@ -49,7 +48,6 @@ object TestTags {
   const val PHONE_NUMBER_COUNTRY_CODE_FIELD = "phone_number_country_code_field"
   const val PHONE_NUMBER_PHONE_FIELD = "phone_number_phone_field"
   const val PHONE_NUMBER_NEXT_BUTTON = "phone_number_next_button"
-  const val PHONE_NUMBER_REGISTER_WITHOUT_NUMBER_BUTTON = "phone_number_register_without_number_button"
 
   // Signal Login Payment Screen
   const val SIGNAL_LOGIN_PAYMENT_SCREEN = "signal_login_payment_screen"

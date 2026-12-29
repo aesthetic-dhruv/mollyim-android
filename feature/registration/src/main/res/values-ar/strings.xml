@@ -45,7 +45,6 @@
     <string name="RegistrationActivity_select_a_country">اختر بلدًا</string>
     <string name="RegistrationActivity_phone_number_description">رقم الهاتف</string>
     <!-- Label the phone number field takes on when what has been typed reads as an account ID rather than a number -->
-    <string name="RegistrationActivity_account_id">مُعرِّف الحساب</string>
     <!-- Error shown beneath the phone number field when the entered number is not valid -->
     <string name="RegistrationActivity_not_a_valid_phone_number">رقم الهاتف غير صالح</string>
     <!-- Dialog title shown when the entered phone number is rejected as invalid -->
@@ -54,9 +53,7 @@
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">يبدو أن الرقم الذي أدخلته غير صالح. يُرجى التحقُّق من كود الدولة ورقم الهاتف والمحاولة مرّة أخرى.</string>
     <string name="RegistrationActivity_next">التالي</string>
     <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
-    <string name="RegistrationActivity_register_without_number">التسجيل دون رقم</string>
     <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
-    <string name="RegistrationActivity_use_account_id">استخدِم مُعرِّف الحساب</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">هل رقم الهاتف أدناه صحيح؟</string>
     <!-- Dialog body to confirm phone number -->
@@ -287,7 +284,6 @@
     <!-- Button to link an existing Signal account to this device -->
     <string name="WelcomeScreen__link_your_account">اربط حسابك</string>
     <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">لستَ على سيجنال بعد؟</string>
     <!-- Button to create a new Signal account -->
     <string name="WelcomeScreen__create_account">أنشِئ حسابًا</string>
 

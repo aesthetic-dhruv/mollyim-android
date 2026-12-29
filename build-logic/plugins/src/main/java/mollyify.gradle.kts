@@ -51,11 +51,11 @@ private object XmlRes {
 
 
 /**
- * Updates all translation files by replacing Signal references with Molly.
+ * Updates marked translations to use Mello branding.
  * Only processes strings marked with `mollyify="true"` attribute.
  */
 tasks.register("updateTranslationsAll") {
-  group = "Molly"
+  group = "Mello"
   description = "Updates translations in all modules."
 
   subprojects.forEach { module ->
@@ -77,8 +77,8 @@ private fun Project.registerTranslationsTask(baseStringsFile: File): TaskProvide
   val rootDirProvider = provider { rootProject.rootDir }
 
   val task = tasks.register("updateTranslations") {
-    group = "Molly"
-    description = "Updates references to 'Signal' with 'Molly' in translation files."
+    group = "Mello"
+    description = "Updates marked references to 'Signal' with 'Mello' in translation files."
 
     inputs.file(baseFileProvider)
       .withPropertyName("baseStringsFile")
@@ -109,8 +109,8 @@ private fun Project.registerTranslationsTask(baseStringsFile: File): TaskProvide
       fun replaceSignalRefs(elem: Element): Boolean {
         val oldContent = elem.textContent
         elem.textContent = elem.textContent
-          .replace("signal.org", "molly.im")
-          .replace("Signal", "Molly")
+          .replace("signal.org", "aesthetic-dhruv.github.io/mello/")
+          .replace("Signal", "Mello")
         return oldContent != elem.textContent
       }
 

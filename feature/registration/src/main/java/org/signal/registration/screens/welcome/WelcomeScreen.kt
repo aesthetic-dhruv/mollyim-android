@@ -193,9 +193,6 @@ private fun CompactLayout(
             showRestoreOrTransfer = state.showRestoreOrTransfer
           )
 
-          Spacer(modifier = Modifier.height(12.dp))
-          EmailLoginButton(onEvent)
-
           Spacer(modifier = Modifier.height(48.dp))
         }
       }
@@ -257,8 +254,6 @@ private fun MediumLayout(
             showRestoreOrTransfer = state.showRestoreOrTransfer
           )
 
-          Spacer(modifier = Modifier.height(12.dp))
-          EmailLoginButton(onEvent)
         }
       }
     }
@@ -326,8 +321,6 @@ private fun LargeLayout(
               )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-            EmailLoginButton(onEvent)
           }
         }
       }
@@ -423,21 +416,6 @@ private fun TermsAndPrivacy(
 }
 
 @Composable
-private fun EmailLoginButton(onEvent: (WelcomeScreenEvents) -> Unit) {
-  Buttons.LargeTonal(
-    onClick = { onEvent(WelcomeScreenEvents.EmailLogin) },
-    colors = ButtonDefaults.filledTonalButtonColors(
-      containerColor = SignalTheme.colors.colorSurface2
-    ),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag(TestTags.WELCOME_EMAIL_LOGIN_BUTTON)
-  ) {
-    Text(stringResource(R.string.BaatCheet_email_login))
-  }
-}
-
-@Composable
 private fun PrimaryDeviceCallToActionButtons(
   onEvent: (WelcomeScreenEvents) -> Unit,
   onRestoreOrTransferClick: () -> Unit,
@@ -504,12 +482,6 @@ private fun ColumnScope.SecondaryDeviceCallToActionButtons(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier.align(Alignment.CenterHorizontally)
   ) {
-    Text(
-      text = stringResource(R.string.WelcomeScreen__not_on_signal_yet),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-
     TextButton(
       onClick = { onEvent(WelcomeScreenEvents.Continue) },
       modifier = Modifier.testTag(TestTags.WELCOME_GET_STARTED_BUTTON)

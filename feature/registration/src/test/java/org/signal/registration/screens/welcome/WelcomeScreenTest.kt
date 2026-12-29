@@ -59,23 +59,18 @@ class WelcomeScreenTest {
   }
 
   @Test
-  fun `when email login is clicked, EmailLogin event is emitted`() {
-    var emittedEvent: WelcomeScreenEvents? = null
-
+  fun `email login option is not shown`() {
     composeTestRule.setContent {
       SignalTheme {
         WelcomeScreen(
           state = WelcomeScreenState(),
-          onEvent = { emittedEvent = it }
+          onEvent = {}
         )
       }
     }
 
-    composeTestRule.onNodeWithTag(TestTags.WELCOME_EMAIL_LOGIN_BUTTON)
-      .assertIsDisplayed()
-      .performClick()
-
-    assert(emittedEvent == WelcomeScreenEvents.EmailLogin)
+    assert(composeTestRule.onAllNodesWithTag(TestTags.WELCOME_SCREEN).fetchSemanticsNodes().isNotEmpty())
+    assert(composeTestRule.onAllNodesWithTag("welcome_email_login_button").fetchSemanticsNodes().isEmpty())
   }
 
   @Config(qualifiers = "w1280dp-h800dp-xhdpi")

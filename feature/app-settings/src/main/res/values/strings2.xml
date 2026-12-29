@@ -3,7 +3,7 @@
     <string name="preferences__network">Network</string>
     <string name="preferences_appearance__dynamic_colors">Dynamic Colors</string>
     <string name="preferences_appearance__use_system_colors_for_the_app_theme">Use system colors for the app\'s theme</string>
-    <string name="HelpSettingsFragment__molly_im_website">Mello.im website</string>
+    <string name="HelpSettingsFragment__molly_im_website">Mello website</string>
     <string name="preferences__enable_debug_log">Enable debug log</string>
     <string name="preferences__block_unknown">Block unknown</string>
     <string name="preferences__block_users_youve_never_been_in_contact_with_and_who_are_not_saved_in_your_contacts">Block users you\'ve never been in contact with and who are not saved in your contacts.</string>
@@ -33,8 +33,8 @@
     <string name="NotificationsSettingsFragment__select_your_preferred_service_for_push_notifications">Select your preferred service for push notifications. If unavailable, the app will automatically use WebSocket to ensure notifications are delivered.</string>
     <string name="NotificationsSettingsFragment__delivery_service">Delivery service</string>
     <string name="NotificationsSettingsFragment__configure_unifiedpush">Configure UnifiedPush</string>
-    <string name="NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server">To use UnifiedPush, you need access to a MollySocket server to link your Signal account.\n\nStart by scanning the QR code provided by your server.</string>
-    <string name="NotificationsSettingsFragment__mollysocket_server">MollySocket server</string>
+    <string name="NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server">To use UnifiedPush, you need access to a UnifiedPush server to link your Signal account.\n\nStart by scanning the QR code provided by your server.</string>
+    <string name="NotificationsSettingsFragment__mollysocket_server">UnifiedPush server</string>
     <string name="NotificationDeliveryMethod__unifiedpush" translatable="false">UnifiedPush</string>
     <string name="NotificationDeliveryMethod__fcm" translatable="false">FCM (Google Play Services)</string>
     <string name="NotificationDeliveryMethod__websocket" translatable="false">WebSocket</string>

@@ -28,7 +28,7 @@
   <!-- Label of the row that gives the group a new link, and the confirm button of the warning it shows first. -->
   <string name="ShareableGroupLinkScreen__reset_link">لنک کو دوبارہ ترتیب دیں</string>
   <string name="ShareableGroupLinkScreen__require_admin_approval">ایڈمن کی منظوری درکار ہے</string>
-  <string name="ShareableGroupLinkScreen__require_an_admin_to_approve_new_members_joining_via_the_group_link">کسی گروپ کے ذریعے نئے ممبروں کی شمولیت کی منظوری کے لیئے کسی منتظم کی ضرورت ہے۔</string>
+  <string name="ShareableGroupLinkScreen__require_an_admin_to_approve_new_members_joining_via_the_group_link">کسی گروپ کے ذریعے نئے ممبروں کی شMelloت کی منظوری کے لیئے کسی منتظم کی ضرورت ہے۔</string>
   <string name="ShareableGroupLinkScreen__are_you_sure_you_want_to_reset_the_group_link">کیا آپ واقعی گروپ لنک کو دوبارہ ترتیب دینا چاہتے ہیں؟ موجودہ لنک کا استعمال کرکے لوگ اب گروپ میں شامل نہیں ہوسکیں گے۔</string>
   <!-- Content description of the button that navigates back off of the group link screen. -->
   <string name="ShareableGroupLinkScreen__go_back">واپس جائیں</string>
