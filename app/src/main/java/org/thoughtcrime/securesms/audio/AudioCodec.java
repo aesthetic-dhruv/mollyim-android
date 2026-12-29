@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.audio;
 
 import android.annotation.SuppressLint;
-import android.media.AudioFormat;
+import android.content.Context; import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
@@ -35,9 +35,9 @@ public class AudioCodec implements Recorder {
   private boolean failed   = false;
   private boolean finished = false;
 
-  public AudioCodec() throws IOException {
+  public AudioCodec(Context context) throws IOException {
     this.bufferSize  = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-    this.audioRecord = createAudioRecord(this.bufferSize);
+    this.audioRecord = createAudioRecord(this.bufferSize); BuiltInMicrophone.prefer(context, this.audioRecord);
     this.mediaCodec  = createMediaCodec(this.bufferSize);
 
     this.mediaCodec.start();
