@@ -19,14 +19,14 @@
         <item name="android:windowBackground">@drawable/mello_splash_background</item>
         <item name="windowSplashScreenBackground">@color/mello_splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/mello_logo</item>
-        <item name="postSplashScreenTheme">@style/Theme.Signal.DayNight</item>
+        <item name="postSplashScreenTheme">@style/Theme.Signal.DayNight.NoActionBar</item>
     </style>
 
     <style name="Theme.Molly.Starting.Dark" parent="Theme.SplashScreen">
         <item name="android:windowBackground">@drawable/mello_splash_background</item>
         <item name="windowSplashScreenBackground">@color/mello_splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/mello_logo</item>
-        <item name="postSplashScreenTheme">@style/Theme.Signal.DayNight</item>
+        <item name="postSplashScreenTheme">@style/Theme.Signal.DayNight.NoActionBar</item>
     </style>
 
     <!-- The media viewer paints its own backdrop, and fades it to reveal the chat beneath during drag-to-dismiss. -->
